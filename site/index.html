@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
   <meta name="theme-color" content="#11120f">
   <title>FreeRobux — mini game</title>
-  <link rel="stylesheet" href="./assets/css/style.css">
+  <link rel="stylesheet" href="./assets/css/style.css?v=coin-ui-2">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
@@ -19,15 +19,15 @@
   <main>
     <section class="page active" id="home">
       <div class="welcome"><div><small class="eyebrow">XUSH KELIBSIZ</small><h1>Salom, <span id="welcomeName">o'yinchi</span> 👋</h1></div><div class="level-pill" id="level">LVL 1</div></div>
-      <div class="balance-card">
+      <div class="balance-card coinium-balance">
         <div class="balance-top"><span>JAMI DEMO ROBUX</span><span class="coin-tag"><img class="robux-icon tiny" src="https://img.icons8.com/color/96/robux--v1.png" alt=""> ROBUX</span></div>
         <div class="balance-number"><strong id="balance">0</strong><img class="robux-icon currency-icon" src="https://img.icons8.com/color/96/robux--v1.png" alt="Robux"></div>
         <div class="balance-bottom"><span>Haqiqiy Robux emas</span><span id="walletBalance">0 Robux</span></div>
       </div>
-      <div class="tap-area">
+      <div class="tap-area coinium-home">
         <div class="tap-heading"><div><small class="eyebrow">ASOSIY O'YIN</small><h2>Tap qilib Robux yig'ing</h2></div><div class="tap-count"><b id="taps">0</b><small>jami tap</small></div></div>
         <div class="coin-stage"><div class="coin-glow"></div><button id="tap" aria-label="demo Robux yig'ish"><span class="coin-inner"><img class="robux-icon tap-robux-icon" src="https://img.icons8.com/color/96/robux--v1.png" alt="Robux"><small>TAP</small></span></button></div>
-        <p class="tap-hint">Har bosishda <b>+0.01 demo Robux</b></p>
+        <p class="tap-hint">Har bosishda <b>+0.01 demo Robux</b></p><div class="tap-feedback" id="tapFeedback" aria-live="polite"></div>
         <div class="energy-card"><div class="energy-top"><span>⚡ ENERGIYA</span><b id="energyText">1000 / 1000</b></div><div class="energy-track"><span id="energyProgress"></span></div><div class="energy-bottom"><small>Har bir tap: −1 energiya</small><button id="recharge" type="button">3 reklama bilan tiklash</button></div></div>
         <div class="progress-meta"><span>Keyingi level</span><b id="levelProgress">0 / 100</b></div>
         <div class="track"><span id="progress"></span></div>
@@ -81,6 +81,6 @@
   </nav>
   <div id="toast" role="status"></div>
 </div>
-<script src="./assets/js/app.js" defer></script>
+<script src="./assets/js/app.js?v=energy-fix-2" defer></script>
 </body>
 </html>
