@@ -352,3 +352,29 @@ body{background:radial-gradient(ellipse 85% 36% at 50% -5%,rgba(235,190,48,.13),
 .spin-ad-button{min-height:38px;border-radius:12px;font-size:10px}
 .spin-ad-note{font-size:8px;margin-top:6px}
 @media(max-width:360px){.spin-wheel-wrap{width:176px;height:176px}.label-0{transform:rotate(36deg) translateY(-61px) rotate(-36deg)}.label-25{transform:rotate(108deg) translateY(-61px) rotate(-108deg)}.label-50{transform:rotate(180deg) translateY(-61px) rotate(-180deg)}.label-75{transform:rotate(252deg) translateY(-61px) rotate(-252deg)}.label-100{transform:rotate(324deg) translateY(-61px) rotate(-324deg)}}
+
+
+/* Prevent labels and long text from escaping their cards on narrow screens */
+.app,.page,.subpage,.spin-card,.task-card,.earn-task,.profile-card,.settings-card,.empty-card,.daily-card,.ref-card,.coinui-balance,.coinui-home{min-width:0;max-width:100%}
+.app{overflow-x:hidden}
+button,.action-button,.primary-button,.earn-button,.spin-button,.spin-ad-button{max-width:100%;white-space:normal;overflow-wrap:anywhere;word-break:normal;line-height:1.35}
+.task-card,.earn-task,.profile-card,.stats-grid>div,.tiles button{min-width:0}
+.task-info,.earn-copy,.profile-card>div,.tiles button>span,.section-heading,.subhead,.spin-heading{min-width:0;max-width:100%}
+.task-info>b,.task-info small,.earn-copy>b,.earn-copy small,.subhead p,.daily-card p,.empty-card p,.ref-card>p,.spin-heading p,.spin-caption{white-space:normal;overflow-wrap:anywhere;word-break:normal}
+.reward,.earn-reward,.coin-tag,.level-pill{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.tiles b,.tiles small,.stats-grid small,.stats-grid b{overflow-wrap:anywhere;word-break:normal}
+@media(max-width:380px){
+  .app{padding-left:12px;padding-right:12px}
+  .task-card{grid-template-columns:36px minmax(0,1fr);gap:9px;padding:12px}
+  .task-card .reward{grid-column:2;justify-self:start;flex-direction:row}
+  .earn-task{grid-template-columns:34px minmax(0,1fr);gap:8px}
+  .earn-reward{grid-column:2;grid-row:2;justify-self:start}
+  .earn-button{grid-column:1/-1}
+  .balance-number{flex-wrap:wrap}
+  .balance-number strong{font-size:clamp(28px,9vw,38px)}
+  .spin-card{padding-left:10px;padding-right:10px}
+  .spin-heading h2{font-size:clamp(16px,5vw,19px)}
+  .spin-result{max-width:100%;font-size:14px}
+  .bottom-nav{gap:1px;padding-left:5px;padding-right:5px}
+  .nav-item small{font-size:7px}
+}
