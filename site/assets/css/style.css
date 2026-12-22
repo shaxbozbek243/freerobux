@@ -318,14 +318,14 @@ body{background:radial-gradient(ellipse 85% 36% at 50% -5%,rgba(235,190,48,.13),
 .spin-wheel{position:absolute;inset:0;border-radius:50%;border:7px solid #f6d66e;background:conic-gradient(#f5c842 0deg 72deg,#293222 72deg 144deg,#f5c842 144deg 216deg,#293222 216deg 288deg,#f5c842 288deg 360deg);box-shadow:0 8px 26px rgba(0,0,0,.4),0 0 22px rgba(245,200,66,.2);will-change:transform;transform:rotate(0deg)}
 .spin-wheel::after{content:"";position:absolute;left:50%;top:50%;width:34px;height:34px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff1a7,#d69b25 70%);border:3px solid #fff0a8;box-shadow:0 2px 8px #0008}
 .spin-label{position:absolute;left:50%;top:50%;width:48px;height:28px;margin:-14px 0 0 -24px;color:#211b09;font-size:18px;font-weight:1000;display:grid;place-items:center;text-shadow:0 1px 0 #fff6}
-.label-0{transform:translateY(-78px)}
-.label-25{transform:rotate(72deg) translateY(-78px) rotate(-72deg)}
-.label-50{transform:rotate(144deg) translateY(-78px) rotate(-144deg)}
-.label-75{transform:rotate(216deg) translateY(-78px) rotate(-216deg)}
-.label-100{transform:rotate(288deg) translateY(-78px) rotate(-288deg)}
+.label-0{transform:rotate(36deg) translateY(-78px) rotate(-36deg)}
+.label-25{transform:rotate(108deg) translateY(-78px) rotate(-108deg)}
+.label-50{transform:rotate(180deg) translateY(-78px) rotate(-180deg)}
+.label-75{transform:rotate(252deg) translateY(-78px) rotate(-252deg)}
+.label-100{transform:rotate(324deg) translateY(-78px) rotate(-324deg)}
 .spin-pointer{position:relative;z-index:2;width:0;height:0;margin:0 auto -12px;border-left:13px solid transparent;border-right:13px solid transparent;border-top:26px solid #fff0a0;filter:drop-shadow(0 3px 3px #0009)}
 .spin-button{width:100%;min-height:54px;font-size:16px;letter-spacing:.2px;background:linear-gradient(135deg,#ffe58a,#f1bf38 58%,#d99a22);color:#241a06;border:1px solid #fff0a0;box-shadow:0 7px 20px rgba(245,200,66,.2)}
 .spin-button:disabled{opacity:.72;filter:saturate(.8)}
 .spin-ad-button{width:100%;margin-top:9px}
 .spin-ad-note{display:block;margin-top:8px;color:#899184;font-size:9px}
-@media(max-width:360px){.spin-wheel-wrap{width:190px;height:190px}.spin-label{transform-origin:center}.label-0{transform:translateY(-66px)}.label-25{transform:rotate(72deg) translateY(-66px) rotate(-72deg)}.label-50{transform:rotate(144deg) translateY(-66px) rotate(-144deg)}.label-75{transform:rotate(216deg) translateY(-66px) rotate(-216deg)}.label-100{transform:rotate(288deg) translateY(-66px) rotate(-288deg)}}
+@media(max-width:360px){.spin-wheel-wrap{width:190px;height:190px}.spin-label{transform-origin:center}.label-0{transform:rotate(36deg) translateY(-66px) rotate(-36deg)}.label-25{transform:rotate(108deg) translateY(-66px) rotate(-108deg)}.label-50{transform:rotate(180deg) translateY(-66px) rotate(-180deg)}.label-75{transform:rotate(252deg) translateY(-66px) rotate(-252deg)}.label-100{transform:rotate(324deg) translateY(-66px) rotate(-324deg)}}
