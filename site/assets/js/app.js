@@ -96,6 +96,13 @@ function animateTap(){
  const button=$('tap');button.classList.remove('tap-pop');void button.offsetWidth;button.classList.add('tap-pop');
  const feedback=$('tapFeedback');if(feedback){feedback.textContent='+0.01';feedback.classList.remove('show');void feedback.offsetWidth;feedback.classList.add('show');clearTimeout(feedbackTimer);feedbackTimer=setTimeout(()=>feedback.classList.remove('show'),450);}
 }
+function scheduleTapFlush(delay=350){
+ if(tapFlushTimer)return;
+ tapFlushTimer=setTimeout(()=>{
+  tapFlushTimer=null;
+  flushTapQueue();
+ },delay);
+}
 function queueTap(){
  if(!serverReady||serverBusy)return;
  if(state.energy<=0){
@@ -107,6 +114,7 @@ function queueTap(){
  state.balance=Math.round((state.balance+0.01)*100)/100;
  state.taps+=1;tapQueue+=1;animateTap();render();persist();
  if(tapQueue>=20)flushTapQueue();
+ else scheduleTapFlush();
 }
 async function flushTapQueue(){
  if(tapFlushBusy||!serverReady||tapQueue<=0)return;
@@ -140,10 +148,13 @@ $('tap').addEventListener('pointerdown',event=>{
  if(tapHoldTimer)clearInterval(tapHoldTimer);
  tapHoldTimer=setInterval(queueTap,100);
 });
-function stopTapHold(){if(tapHoldTimer){clearInterval(tapHoldTimer);tapHoldTimer=null;}if(tapFlushTimer)clearTimeout(tapFlushTimer);if(tapQueue>0)tapFlushTimer=setTimeout(()=>{tapFlushTimer=null;flushTapQueue();},250);}
+function stopTapHold(){if(tapHoldTimer){clearInterval(tapHoldTimer);tapHoldTimer=null;}if(tapFlushTimer){clearTimeout(tapFlushTimer);tapFlushTimer=null;}if(tapQueue>0)scheduleTapFlush(80);}
 $('tap').addEventListener('pointerup',stopTapHold);
 $('tap').addEventListener('pointercancel',stopTapHold);
 $('tap').addEventListener('lostpointercapture',stopTapHold);
+window.addEventListener('pointerup',stopTapHold,true);
+window.addEventListener('pointercancel',stopTapHold,true);
+window.addEventListener('blur',stopTapHold);
 $('tap').addEventListener('contextmenu',event=>event.preventDefault());
 $('recharge').addEventListener('click',async()=>{
  if(!serverReady||serverBusy||rewardAdBusy)return toast('Avval ilova yuklanishini kuting.');
