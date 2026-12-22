@@ -629,3 +629,16 @@ button,.action-button,.primary-button,.earn-button,.spin-button,.spin-ad-button{
   #recharge,#claim,#spinAd,.spin-ad-button,.ad-earn-button{animation:none!important}
   #recharge::after,#claim::after,#spinAd::after,.spin-ad-button::after,.ad-earn-button::after{animation:none!important}
 }
+
+/* Tap-and-hold and leaderboard */
+#tap,.coin-stage,.coin-inner,.tap-robux-icon{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#tap{touch-action:none}
+.leaderboard-card{padding:14px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(150deg,rgba(29,36,29,.96),rgba(19,24,19,.98))}
+.leaderboard-head{display:flex;justify-content:space-between;align-items:center;margin:0 2px 10px;color:var(--gold-light);font-size:11px}
+.leaderboard-head small{font-size:9px;color:var(--muted)}
+.leaderboard-list{display:grid;gap:7px}
+.leaderboard-row{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:9px;padding:10px;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.045)}
+.leaderboard-place{width:25px;height:25px;display:grid;place-items:center;border-radius:8px;background:rgba(244,200,79,.12);color:var(--gold-light);font-size:10px;font-weight:950}
+.leaderboard-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
+.leaderboard-balance{color:var(--gold-light);font-size:10px;white-space:nowrap}
+.leaderboard-empty{text-align:center;color:var(--muted);font-size:11px;padding:20px 8px}
