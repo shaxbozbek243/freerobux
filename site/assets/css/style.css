@@ -404,3 +404,49 @@ button,.action-button,.primary-button,.earn-button,.spin-button,.spin-ad-button{
  .label-100{transform:rotate(324deg) translateY(-80px) rotate(-324deg)}
 }
 @media(max-width:330px){.spin-wheel-wrap{width:204px;height:204px}.label-0{transform:rotate(36deg) translateY(-72px) rotate(-36deg)}.label-25{transform:rotate(108deg) translateY(-72px) rotate(-108deg)}.label-50{transform:rotate(180deg) translateY(-72px) rotate(-180deg)}.label-75{transform:rotate(252deg) translateY(-72px) rotate(-252deg)}.label-100{transform:rotate(324deg) translateY(-72px) rotate(-324deg)}}
+
+
+/* Spin wheel refinement: larger wheel, smaller Robux marks, safe label bounds */
+.spin-wheel-wrap{
+  width:min(300px,calc(100vw - 72px));
+  height:auto;
+  aspect-ratio:1;
+  margin:9px auto 13px;
+}
+.spin-wheel{inset:0}
+.spin-label{
+  width:58px;
+  height:30px;
+  margin:-15px 0 0 -29px;
+  gap:2px;
+  font-size:18px;
+}
+.spin-label img{
+  width:12px;
+  height:12px;
+}
+.label-0{transform:rotate(36deg) translateY(-109px) rotate(-36deg)}
+.label-25{transform:rotate(108deg) translateY(-109px) rotate(-108deg)}
+.label-50{transform:rotate(180deg) translateY(-109px) rotate(-180deg)}
+.label-75{transform:rotate(252deg) translateY(-109px) rotate(-252deg)}
+.label-100{transform:rotate(324deg) translateY(-109px) rotate(-324deg)}
+@media(max-width:380px){
+  .spin-wheel-wrap{width:min(268px,calc(100vw - 56px))}
+  .spin-label{width:54px;margin-left:-27px;font-size:16px}
+  .spin-label img{width:11px;height:11px}
+  .label-0{transform:rotate(36deg) translateY(-96px) rotate(-36deg)}
+  .label-25{transform:rotate(108deg) translateY(-96px) rotate(-108deg)}
+  .label-50{transform:rotate(180deg) translateY(-96px) rotate(-180deg)}
+  .label-75{transform:rotate(252deg) translateY(-96px) rotate(-252deg)}
+  .label-100{transform:rotate(324deg) translateY(-96px) rotate(-324deg)}
+}
+@media(max-width:330px){
+  .spin-wheel-wrap{width:min(240px,calc(100vw - 54px))}
+  .spin-label{width:50px;margin-left:-25px;font-size:15px}
+  .spin-label img{width:10px;height:10px}
+  .label-0{transform:rotate(36deg) translateY(-85px) rotate(-36deg)}
+  .label-25{transform:rotate(108deg) translateY(-85px) rotate(-108deg)}
+  .label-50{transform:rotate(180deg) translateY(-85px) rotate(-180deg)}
+  .label-75{transform:rotate(252deg) translateY(-85px) rotate(-252deg)}
+  .label-100{transform:rotate(324deg) translateY(-85px) rotate(-324deg)}
+}
