@@ -202,3 +202,36 @@ button:disabled::after { display:none; }
 .inline-robux{display:inline-flex;align-items:center;gap:4px}
 .avatar .avatar-icon{width:34px;height:34px}
 #walletBalance .robux-icon{vertical-align:-3px}
+
+/* Compact inline Robux marks; keep the main tap emblem prominent */
+.balance-top .robux-icon,.balance-number .currency-icon,.coin-tag .robux-icon,.inline-robux .robux-icon,.stats-grid .robux-icon,.reward .robux-icon,.earn-reward .robux-icon{width:14px;height:14px;flex:0 0 14px}
+.tile-icon .robux-icon,.task-icon .robux-icon{width:19px;height:19px}
+.brand-mark .robux-icon{width:28px;height:28px}
+#walletBalance .robux-icon{width:14px;height:14px}
+.coin-inner .tap-robux-icon{width:74px;height:74px;filter:drop-shadow(0 3px 2px rgba(70,40,0,.24));transition:transform .18s cubic-bezier(.2,1.6,.4,1)}
+#tap:active .tap-robux-icon{transform:rotate(-14deg) scale(1.16)}
+#tap.tap-pop .tap-robux-icon{animation:robuxTapPop .32s cubic-bezier(.2,1.7,.4,1)}
+@keyframes robuxTapPop{0%{transform:scale(1) rotate(0)}45%{transform:scale(1.24) rotate(-12deg)}75%{transform:scale(.92) rotate(7deg)}100%{transform:scale(1) rotate(0)}}
+.task-list{display:grid;gap:11px}
+.earn-task{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:10px;align-items:center;padding:13px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(150deg,rgba(29,36,29,.96),rgba(19,24,19,.98));box-shadow:0 8px 22px rgba(0,0,0,.2)}
+.earn-icon{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-size:17px;font-weight:900;background:rgba(244,200,79,.12);color:var(--gold-light);border:1px solid rgba(244,200,79,.2)}
+.channel-icon{color:#77baff;background:rgba(69,153,235,.12);border-color:rgba(69,153,235,.2)}
+.chat-icon{color:#8fd9a2;background:rgba(83,183,112,.12);border-color:rgba(83,183,112,.2)}
+.earn-copy{min-width:0;display:grid;gap:3px}
+.earn-copy b{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.earn-copy small{font-size:9px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.earn-reward{grid-column:3;grid-row:1;display:flex;align-items:center;gap:3px;color:var(--gold-light);font-size:13px;font-weight:950;white-space:nowrap}
+.earn-button{grid-column:1/-1;min-height:39px;border:1px solid rgba(244,200,79,.28);border-radius:12px;background:rgba(244,200,79,.1);color:var(--gold-light);font-size:10px;font-weight:850}
+.earn-button:active{transform:scale(.98)}
+.interstitial-note{display:flex;align-items:center;gap:11px;margin-top:14px;padding:14px;border-radius:16px;border:1px solid rgba(143,212,104,.18);background:rgba(69,112,55,.1)}
+.interstitial-note>div{display:grid;gap:3px}
+.interstitial-note b{font-size:10px}
+.interstitial-note small{font-size:9px;color:var(--muted)}
+.pulse-dot{width:9px;height:9px;flex:none;border-radius:50%;background:#8fd468;box-shadow:0 0 0 5px rgba(143,212,104,.1),0 0 12px rgba(143,212,104,.5)}
+.ref-card{text-align:center;padding:25px 18px;border:1px solid var(--line-gold);border-radius:22px;background:radial-gradient(circle at 50% 0,rgba(244,200,79,.12),transparent 60%),linear-gradient(150deg,#1d241d,#131813);box-shadow:0 12px 28px rgba(0,0,0,.24)}
+.ref-orb{width:70px;height:70px;margin:0 auto 14px;border-radius:22px;display:grid;place-items:center;font-size:30px;color:var(--gold-light);background:linear-gradient(145deg,rgba(72,59,27,.9),rgba(45,38,19,.95));border:1px solid var(--line-gold)}
+.ref-card>small{display:block;font-size:9px;letter-spacing:1.5px;color:var(--muted)}
+.ref-card>strong{display:block;font-size:52px;line-height:1.2;color:var(--gold-light);margin:5px 0}
+.ref-card>p{font-size:10px;line-height:1.6;color:var(--muted);margin:14px 0 18px}
+.ref-card .primary-button{max-width:280px}
+@media(max-width:360px){.earn-task{grid-template-columns:36px minmax(0,1fr) auto;gap:8px;padding:11px}.earn-icon{width:35px;height:35px}.earn-copy b{font-size:10px}.earn-copy small{font-size:8px}}
