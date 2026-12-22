@@ -190,7 +190,7 @@ button:disabled::after { display:none; }
   *,*::before,*::after { scroll-behavior:auto!important; animation:none!important; transition-duration:.01ms!important; }
 }
 /* Icons8 Robux icon used consistently across the interface */
-.robux-icon{display:inline-block;width:24px;height:24px;object-fit:contain;vertical-align:middle;mix-blend-mode:multiply}
+.robux-icon{display:inline-block;width:24px;height:24px;object-fit:contain;vertical-align:middle;mix-blend-mode:normal;opacity:1;filter:none}
 .brand-mark .robux-icon{width:34px;height:34px}
 .coin-tag{display:inline-flex;align-items:center;gap:5px}
 .robux-icon.tiny{width:15px;height:15px}
@@ -290,3 +290,6 @@ body{background:radial-gradient(ellipse 85% 36% at 50% -5%,rgba(235,190,48,.13),
 .primary-button{font-weight:950}
 .energy-bottom button{max-width:58%;font-size:9px}
 @media(max-width:360px){.earn-button{font-size:10px}.ad-earn-button{font-size:12px}.earn-reward{font-size:12px;padding:4px 6px}}
+
+/* Robux asset clarity on dark and light surfaces */
+.robux-icon{mix-blend-mode:normal!important;opacity:1!important;filter:none!important;image-rendering:auto}
