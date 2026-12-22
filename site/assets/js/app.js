@@ -71,7 +71,7 @@ function queueTap(){
  state.energy=clampEnergy(state.energy-1);
  state.balance=Math.round((state.balance+0.01)*100)/100;
  state.taps+=1;tapQueue+=1;animateTap();render();persist();
- if(tapQueue>=10)flushTapQueue();
+ if(tapQueue>=20)flushTapQueue();
 }
 async function flushTapQueue(){
  if(tapFlushBusy||!serverReady||tapQueue<=0)return;
