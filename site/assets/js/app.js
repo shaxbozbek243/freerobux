@@ -22,7 +22,7 @@ function getRewardController(){if(!window.Adsgram)throw new Error('Adsgram yukla
 function getInterstitialController(){if(!window.Adsgram)throw new Error('Adsgram yuklanmadi.');if(!interstitialController)interstitialController=window.Adsgram.init({blockId:'int-67278'});return interstitialController;}
 async function showRewardAd(){if(rewardAdBusy)throw new Error('Reklama hozir ko‘rsatilmoqda.');rewardAdBusy=true;try{const result=await getRewardController().show();if(result?.error||result?.done===false)throw new Error('Reklama oxirigacha ko‘rilmadi. Mukofot berilmadi.');return true;}finally{rewardAdBusy=false;}}
 function startInterstitialLoop(){if(interstitialTimer)return;interstitialTimer=setInterval(async()=>{if(!serverReady||interstitialBusy||rewardAdBusy||serverBusy||document.visibilityState!=='visible'||!window.Adsgram)return;interstitialBusy=true;try{await getInterstitialController().show();}catch(e){console.warn('Adsgram interstitial:',e?.description||e?.message||e);}finally{interstitialBusy=false;}},60000);}
-function applyServerProfile(p){if(!p)return;serverProfile=p;if(p.demo_balance!==undefined)state.balance=Number(p.demo_balance)||0;if(p.energy!==undefined)state.energy=clampEnergy(p.energy);if(p.taps!==undefined)state.taps=Number(p.taps)||0;}
+function applyServerProfile(p){if(!p)return;serverProfile={...serverProfile,...p};if(p.demo_balance!==undefined)state.balance=Number(p.demo_balance)||0;if(p.energy!==undefined)state.energy=clampEnergy(p.energy);if(p.taps!==undefined)state.taps=Number(p.taps)||0;}
 function remainingLabel(ms){const sec=Math.max(0,Math.ceil(ms/1000));return Math.floor(sec/3600)+' soat '+Math.floor(sec%3600/60)+' daqiqa';}
 
 if(tg){tg.ready();tg.expand();tg.setHeaderColor?.('#10110d');tg.setBackgroundColor?.('#10110d');tg.disableVerticalSwipes?.();}
@@ -33,10 +33,13 @@ function toast(message){const el=$('toast');el.textContent=message;el.style.disp
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch{toast('Saqlashda xatolik yuz berdi');}}
 function render(){
  const energy=clampEnergy(state.energy),level=Math.floor(state.balance/100)+1,levelProgress=state.balance%100,name=state.name||'player';
- $('balance').textContent=fmt(state.balance);$('walletBalance').innerHTML=fmt(state.balance)+' <img class="robux-icon tiny" src="https://img.icons8.com/color/96/robux--v1.png" alt="Robux">';
+ $('balance').textContent=fmt(state.balance);
+ const wallet=$('walletBalance');let walletValue=wallet.querySelector('[data-wallet-value]');
+ if(!walletValue){wallet.innerHTML='<span data-wallet-value></span> <img class="robux-icon tiny" src="https://img.icons8.com/color/96/robux--v1.png" alt="Robux">';walletValue=wallet.querySelector('[data-wallet-value]');}
+ walletValue.textContent=fmt(state.balance);
  $('taps').textContent=state.taps.toLocaleString('uz-UZ');$('player').textContent=name;$('welcomeName').textContent=(tgUser?.first_name||name);$('profileName').textContent=name;
  $('profileBalance').textContent=fmt(state.balance);$('profileTaps').textContent=state.taps.toLocaleString('uz-UZ');
- const avatar=$('profileAvatar');if(tgUser?.photo_url){const photo=document.createElement('img');photo.src=tgUser.photo_url;photo.alt='Telegram profil rasmi';avatar.replaceChildren(photo);avatar.classList.add('has-photo');}else{avatar.textContent=(name.trim()[0]||'P').toUpperCase();avatar.classList.remove('has-photo');}
+ const avatar=$('profileAvatar');if(tgUser?.photo_url){const currentPhoto=avatar.querySelector('img');if(!currentPhoto||currentPhoto.src!==tgUser.photo_url){const photo=document.createElement('img');photo.src=tgUser.photo_url;photo.alt='Telegram profil rasmi';photo.decoding='async';photo.loading='eager';avatar.replaceChildren(photo);}avatar.classList.add('has-photo');}else{if(!avatar.querySelector('img'))avatar.textContent=(name.trim()[0]||'P').toUpperCase();avatar.classList.remove('has-photo');}
  $('level').textContent='LVL '+level;$('profileLevel').textContent='LVL '+level;$('levelProgress').textContent=fmt(levelProgress)+' / 100';$('progress').style.width=(levelProgress)+'%';
  $('energyText').textContent=energy+' / '+MAX_ENERGY;$('energyProgress').style.width=(energy/MAX_ENERGY*100)+'%';
  $('tap').disabled=energy<=0;$('tap').classList.toggle('energy-empty',energy<=0);
