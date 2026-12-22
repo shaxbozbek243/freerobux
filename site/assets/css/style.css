@@ -277,3 +277,16 @@ body{background:radial-gradient(ellipse 85% 36% at 50% -5%,rgba(235,190,48,.13),
 .nav-item.active{color:#f7d65e;background:linear-gradient(180deg,rgba(245,200,66,.14),rgba(245,200,66,.035))}
 .nav-item.active::before{background:#f5c842;box-shadow:0 0 10px rgba(245,200,66,.6)}
 @media(max-width:360px){.coinium-home .coin-stage{height:185px}.coinium-home #tap{width:136px;height:136px}.energy-card{padding:11px 10px}}
+
+/* Clear reward amounts and prominent ad action */
+.profile-card .avatar{overflow:hidden;position:relative;background:linear-gradient(145deg,#fff0ad,#c58a1f);color:#4d350a;font-size:22px;font-weight:950}
+.profile-card .avatar.has-photo{background:#20271f;border:1px solid rgba(245,200,66,.32)}
+.profile-card .avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.earn-reward{font-size:14px;padding:5px 8px;border-radius:10px;background:rgba(245,200,66,.09);border:1px solid rgba(245,200,66,.18)}
+.earn-button{min-height:44px;font-size:11px;letter-spacing:.1px}
+.ad-earn-button{min-height:56px;font-size:14px;font-weight:950;color:#171305;background:linear-gradient(135deg,#ffe58a,#f3c33d 55%,#d99b22);border:1px solid rgba(255,237,166,.8);box-shadow:0 7px 18px rgba(245,200,66,.2),inset 0 1px 0 rgba(255,255,255,.7)}
+.ad-earn-button:active{transform:scale(.975);filter:brightness(1.08)}
+.daily-card strong,.ref-card>strong{font-variant-numeric:tabular-nums}
+.primary-button{font-weight:950}
+.energy-bottom button{max-width:58%;font-size:9px}
+@media(max-width:360px){.earn-button{font-size:10px}.ad-earn-button{font-size:12px}.earn-reward{font-size:12px;padding:4px 6px}}
