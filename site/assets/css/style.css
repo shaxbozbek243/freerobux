@@ -248,3 +248,32 @@ button:disabled::after { display:none; }
 .energy-bottom button:active{transform:scale(.96)}
 .energy-bottom button:disabled{opacity:.55}
 @media(max-width:360px){.energy-bottom button{font-size:7px;padding:7px}.energy-bottom small{font-size:7px}}
+
+/* COINIUM-inspired compact tap-game home */
+:root{--bg:#090b09;--gold:#f5c842;--gold-light:#ffe58a;--green:#8bd45d}
+body{background:radial-gradient(ellipse 85% 36% at 50% -5%,rgba(235,190,48,.13),transparent 72%),#090b09}
+.app{max-width:480px}
+.top{background:rgba(9,11,9,.92);border-bottom-color:rgba(245,200,66,.12)}
+.coinium-balance{padding:15px 18px 13px;border-radius:20px;background:linear-gradient(135deg,#20231a,#111510 72%);border:1px solid rgba(245,200,66,.25);box-shadow:0 12px 28px rgba(0,0,0,.28)}
+.coinium-home{margin-top:12px;padding:16px 14px 15px;border-radius:22px;background:linear-gradient(180deg,#151a14,#0e120e);border:1px solid rgba(255,255,255,.07)}
+.coinium-home .coin-stage{height:205px}
+.coinium-home .coin-stage:before{width:180px;height:180px;border:1px solid rgba(245,200,66,.17);box-shadow:0 0 0 12px rgba(245,200,66,.025)}
+.coinium-home .coin-glow{background:radial-gradient(circle,rgba(245,200,66,.28),rgba(139,212,93,.09) 48%,transparent 72%)}
+.coinium-home #tap{width:150px;height:150px;background:linear-gradient(145deg,#fff1a9 0%,#f3c33d 43%,#a97717 100%);box-shadow:0 7px 0 #76520e,0 15px 32px rgba(0,0,0,.58),0 0 32px rgba(245,200,66,.16),inset 0 2px 5px rgba(255,255,255,.72)}
+.coinium-home #tap.energy-empty{filter:grayscale(.7);opacity:.65}
+.energy-card{margin:8px 0 14px;padding:13px 14px 11px;border:1px solid rgba(139,212,93,.2);border-radius:16px;background:linear-gradient(135deg,rgba(25,36,23,.94),rgba(15,21,15,.98));box-shadow:inset 0 1px 0 rgba(255,255,255,.035)}
+.energy-top{font-size:10px;color:#b8d99e;letter-spacing:1px}
+.energy-top b{font-size:12px;color:#f4f6ed}
+.energy-track{height:9px;margin:10px 0 9px;background:#283326;border:1px solid rgba(255,255,255,.04);border-radius:99px}
+.energy-track span{background:linear-gradient(90deg,#62b849,#a7e66e);box-shadow:0 0 12px rgba(139,212,93,.24)}
+.energy-bottom small{font-size:8px;color:#9aa694}
+.energy-bottom button{border-radius:10px;background:rgba(245,200,66,.1);border-color:rgba(245,200,66,.24);color:#f5d66e;padding:8px 10px;font-size:8px}
+.tap-feedback{height:0;position:relative;text-align:center;color:#ffe58a;font-weight:1000;font-size:15px;opacity:0;pointer-events:none;transform:translateY(0)}
+.tap-feedback.show{animation:tapGain .55s ease-out both}
+@keyframes tapGain{0%{opacity:0;transform:translateY(8px) scale(.8)}25%{opacity:1;transform:translateY(-5px) scale(1.1)}100%{opacity:0;transform:translateY(-25px) scale(1)}}
+.tap-hint{margin:1px 0 5px}
+.progress-meta{margin-top:8px}
+.bottom-nav{background:rgba(10,13,10,.94);border-top:1px solid rgba(245,200,66,.13)}
+.nav-item.active{color:#f7d65e;background:linear-gradient(180deg,rgba(245,200,66,.14),rgba(245,200,66,.035))}
+.nav-item.active::before{background:#f5c842;box-shadow:0 0 10px rgba(245,200,66,.6)}
+@media(max-width:360px){.coinium-home .coin-stage{height:185px}.coinium-home #tap{width:136px;height:136px}.energy-card{padding:11px 10px}}
