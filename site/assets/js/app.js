@@ -87,7 +87,7 @@ $('recharge').addEventListener('click',async()=>{
 $('claim').addEventListener('click',async()=>{
  if(!serverReady||serverBusy||rewardAdBusy)return toast('Ilova tayyor bo‘lishini kuting.');
  const button=$('claim');button.disabled=true;button.textContent='Reklama yuklanmoqda...';
- try{await showRewardAd();const result=await api('claim_ad_reward',{placement:'daily'});applyServerProfile(result.profile);render();toast('+'+result.reward+' demo Robux qo‘shildi!');}
+ try{await showRewardAd();const result=await api('claim_ad_reward',{placement:'daily'});applyServerProfile(result.profile);render();toast('+'+result.reward+' Robux qo‘shildi!');}
  catch(e){toast(e.message);render();}
 });
 $('spinAd')?.addEventListener('click',async()=>{
@@ -136,12 +136,24 @@ $('spin')?.addEventListener('click',async()=>{
   $('spinText').textContent='Spin amalga oshmadi. '+(waiting?'Qo‘shimcha spin uchun reklama ko‘ring yoki taymer tugashini kuting.':'Qayta urinib ko‘ring.');toast(e.message);
  }finally{serverBusy=false;}
 });
-$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(location.href);toast('Havola nusxalandi. Bot referali keyin ulanadi.');}catch{toast('Havolani nusxalash uchun bot ulanishi kerak.');}});
+let referralUrl='';
+async function copyReferralLink(){
+ if(!referralUrl){toast('Referal havola yuklanmoqda. Biroz kuting.');return;}
+ try{
+  if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(referralUrl);}
+  else{
+   const field=document.createElement('textarea');field.value=referralUrl;field.style.position='fixed';field.style.opacity='0';document.body.appendChild(field);field.select();
+   const copied=document.execCommand('copy');field.remove();if(!copied)throw new Error('copy failed');
+  }
+  toast('Referal havola nusxalandi!');
+ }catch{toast('Havolani nusxalash imkoni bo‘lmadi.');}
+}
+$('copy').addEventListener('click',copyReferralLink);
 document.querySelectorAll('[data-task]').forEach(button=>button.addEventListener('click',()=>{const type=button.dataset.task;const amount=type==='reward-ad'?REWARDS.ad:type==='channel'?REWARDS.channel:REWARDS.chat;toast('Mukofot: +'+amount+' Robux.');}));
 $('save').addEventListener('click',()=>{const name=$('nickname').value.trim().replace(/[^a-zA-Z0-9_]/g,'').slice(0,18);if(name.length<2)return toast('Nickname kamida 2 ta belgi bo‘lsin');state.name=name;save();toast('Profil saqlandi');});
 render();
 $('adminPanelButton')?.addEventListener('click',()=>{window.location.href='./admin.html';});
-(async()=>{try{const d=await api('bootstrap');serverReady=true;startInterstitialLoop();const p=d.profile||{};applyServerProfile(p);if(Number(tgUser?.id)===8709569916&&d.isAdmin===true){const adminButton=$('adminPanelButton');if(adminButton)adminButton.hidden=false;}if(p.first_name&&!saved.name)state.name=p.first_name;render();persist();await renderRequiredChannels();renderTasks(d.tasks||[],d.claims||[]);}catch(e){console.warn('FreeRobux API:',e.message);if(e.payload?.blocked&&Array.isArray(e.payload.missing))showMembershipGate(e.payload.missing);else toast(e.message);}})();
+(async()=>{try{const d=await api('bootstrap');serverReady=true;startInterstitialLoop();const p=d.profile||{};applyServerProfile(p);if(p.referral_code){referralUrl='https://t.me/BEPULrbx_bot/bepulrobux?startapp=ref_'+encodeURIComponent(p.referral_code);$('copy').disabled=false;}if(Number(tgUser?.id)===8709569916&&d.isAdmin===true){const adminButton=$('adminPanelButton');if(adminButton)adminButton.hidden=false;}if(p.first_name&&!saved.name)state.name=p.first_name;render();persist();await renderRequiredChannels();renderTasks(d.tasks||[],d.claims||[]);}catch(e){console.warn('FreeRobux API:',e.message);if(e.payload?.blocked&&Array.isArray(e.payload.missing))showMembershipGate(e.payload.missing);else toast(e.message);}})();
 function showMembershipGate(missing){
  const gate=document.createElement('div');gate.id='frMembershipGate';
  gate.style.cssText='position:fixed;inset:0;z-index:99999;background:#10110d;color:#fff;display:flex;align-items:center;justify-content:center;padding:22px;font-family:inherit;';
@@ -161,14 +173,14 @@ function renderTasks(tasks,claims){
  const adIcon=document.createElement('div');adIcon.className='earn-icon';adIcon.textContent='▶';
  const adCopy=document.createElement('div');adCopy.className='earn-copy';
  const adTitle=document.createElement('b');adTitle.textContent='Reklama ko‘rish';
- const adDesc=document.createElement('small');adDesc.textContent='Videoni oxirigacha ko‘ring va demo mukofot oling.';
+ const adDesc=document.createElement('small');adDesc.textContent='Videoni oxirigacha ko‘ring va mukofot oling.';
  adCopy.append(adTitle,adDesc);
  const adReward=document.createElement('div');adReward.className='earn-reward';adReward.textContent='+15 Robux';
  const adButton=document.createElement('button');adButton.className='earn-button ad-earn-button';adButton.textContent='Reklama ko‘rish · +15 Robux';
  const taskAdAt=serverProfile.last_task_ad_at?new Date(serverProfile.last_task_ad_at).getTime():0;
  const taskAdLeft=taskAdAt?86400000-(Date.now()-taskAdAt):0;
  if(taskAdLeft>0){adButton.disabled=true;adButton.textContent='Yana '+remainingLabel(taskAdLeft);}
- adButton.addEventListener('click',async()=>{adButton.disabled=true;try{await showRewardAd();const result=await api('claim_ad_reward',{placement:'task'});applyServerProfile(result.profile);adButton.textContent='Mukofot olindi';toast('+15 demo Robux qo‘shildi');save();}catch(e){toast(e.message);adButton.disabled=false;}});
+ adButton.addEventListener('click',async()=>{adButton.disabled=true;try{await showRewardAd();const result=await api('claim_ad_reward',{placement:'task'});applyServerProfile(result.profile);adButton.textContent='Mukofot olindi';toast('+15 Robux qo‘shildi');save();}catch(e){toast(e.message);adButton.disabled=false;}});
  adCard.append(adIcon,adCopy,adReward,adButton);host.append(adCard);
  for(const task of (tasks||[])){
   const type=String(task.task_type||'custom');
