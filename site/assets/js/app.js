@@ -54,8 +54,8 @@ $('tap').addEventListener('click',()=>{
 });
 $('recharge').addEventListener('click',()=>toast('3 ta reklama ulanishi keyingi bosqichda. Hozircha energiya avtomatik berilmaydi.'));
 $('claim').addEventListener('click',()=>toast('Kunlik +25 ochko reklamani to‘liq ko‘rganingiz tasdiqlangandan keyin beriladi. Reklama provayderi hali ulanmagan.'));
-$('spin')?.addEventListener('click',async()=>{if(!serverReady)return toast('Aylantirish uchun Telegram ilovasini qayta oching.');const btn=$('spin');btn.disabled=true;try{const d=await api('spin');const reward=Number(d.reward)||0;state.balance=Math.round((state.balance+reward)*100)/100;$('spinResult').textContent='+'+reward;$('spinText').textContent='Tabriklaymiz! '+reward+' ta o‘yin ochkosi qo‘shildi. Keyingi bepul aylantirish 24 soatdan keyin.';btn.textContent='Bugungi aylantirish olindi';save();}catch(e){btn.disabled=false;toast(e.message);}});$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(location.href);toast('Havola nusxalandi. Bot referali keyin ulanadi.');}catch{toast('Havolani nusxalash uchun bot ulanishi kerak.');}});
-document.querySelectorAll('[data-task]').forEach(button=>button.addEventListener('click',()=>{const type=button.dataset.task;const amount=type==='reward-ad'?REWARDS.ad:type==='channel'?REWARDS.channel:REWARDS.chat;toast('Mukofot: +'+amount+' demo Robux. Bu topshiriq tekshiruvi hali ulanmagan.');}));
+$('spin')?.addEventListener('click',async()=>{if(!serverReady)return toast('Spin Telegram ilovasida ochilganda ishlaydi.');const btn=$('spin'),wheel=$('spinWheel');btn.disabled=true;btn.textContent='Aylanmoqda...';try{const d=await api('spin');const reward=Number(d.reward)||0;const prizes=[0,25,50,75,100],index=prizes.indexOf(reward);const stop=(360-(index*72+36)+360)%360;wheel.style.transition='none';wheel.style.transform='rotate(0deg)';void wheel.offsetWidth;wheel.style.transition='transform 4.4s cubic-bezier(.12,.72,.12,1)';wheel.style.transform='rotate('+(360*6+stop)+'deg)';await new Promise(resolve=>setTimeout(resolve,4500));state.balance=Math.round((state.balance+reward)*100)/100;$('spinResult').textContent='+'+reward+' Robux';$('spinText').textContent='Tabriklaymiz! +'+reward+' Robux yutdingiz. Keyingi bepul spin 24 soatdan keyin.';btn.textContent='Bugungi spin ishlatildi';save();}catch(e){btn.disabled=false;btn.textContent='🎡 Spin aylantirish';toast(e.message);}});$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(location.href);toast('Havola nusxalandi. Bot referali keyin ulanadi.');}catch{toast('Havolani nusxalash uchun bot ulanishi kerak.');}});
+document.querySelectorAll('[data-task]').forEach(button=>button.addEventListener('click',()=>{const type=button.dataset.task;const amount=type==='reward-ad'?REWARDS.ad:type==='channel'?REWARDS.channel:REWARDS.chat;toast('Mukofot: +'+amount+' Robux. Bu topshiriq tekshiruvi hali ulanmagan.');}));
 $('save').addEventListener('click',()=>{const name=$('nickname').value.trim().replace(/[^a-zA-Z0-9_]/g,'').slice(0,18);if(name.length<2)return toast('Nickname kamida 2 ta belgi bo‘lsin');state.name=name;save();toast('Profil saqlandi');});
 render();
 $('adminPanelButton')?.addEventListener('click',()=>{window.location.href='./admin.html';});
@@ -71,7 +71,7 @@ function renderTasks(tasks,claims){
   const title=document.createElement('b');title.textContent=task.title||'Topshiriq';
   const desc=document.createElement('small');desc.textContent=task.description||'Topshiriqni bajaring';
   copy.append(title,desc);
-  const reward=document.createElement('div');reward.className='earn-reward';reward.textContent='+'+(Number(task.reward)||0)+' ochko';
+  const reward=document.createElement('div');reward.className='earn-reward';reward.textContent='+'+(Number(task.reward)||0)+' Robux';
   card.append(icon,copy,reward);
   const action=document.createElement('button');action.className='earn-button';
   if(claimed.has(String(task.id))){action.textContent='Mukofot olingan';action.disabled=true;}
@@ -81,7 +81,7 @@ function renderTasks(tasks,claims){
    action.addEventListener('click',async()=>{
     if(task.target_url){if(tg?.openTelegramLink)tg.openTelegramLink(task.target_url);else window.open(task.target_url,'_blank');}
     action.disabled=true;
-    try{const result=await api('claim_task',{task_id:task.id});const amount=Number(result.reward)||0;state.balance=Math.round((state.balance+amount)*100)/100;save();action.textContent='Mukofot olindi';toast('+'+amount+' o‘yin ochkosi qo‘shildi');}
+    try{const result=await api('claim_task',{task_id:task.id});const amount=Number(result.reward)||0;state.balance=Math.round((state.balance+amount)*100)/100;save();action.textContent='Mukofot olindi';toast('+'+amount+' Robux qo‘shildi');}
     catch(e){action.disabled=false;toast(e.message);}
    });
   }
