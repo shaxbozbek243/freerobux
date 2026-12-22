@@ -56,7 +56,7 @@ function save(){persist();render();}
 function showPage(id){document.querySelectorAll('.page').forEach(el=>el.classList.toggle('active',el.id===id));document.querySelectorAll('.nav-item').forEach(el=>el.classList.toggle('active',el.dataset.page===id));window.scrollTo({top:0,behavior:'instant'});if(tg?.BackButton){id==='home'?tg.BackButton.hide():tg.BackButton.show();}}
 document.querySelectorAll('[data-page]').forEach(el=>el.addEventListener('click',()=>{showPage(el.dataset.page);if(el.dataset.page==='ranking')renderLeaderboard();}));
 tg?.BackButton?.onClick(()=>showPage('home'));
-let tapQueue=0,tapFlushBusy=false,tapHoldTimer=null,lastEnergyToast=0;
+let tapQueue=0,tapFlushBusy=false,tapHoldTimer=null,tapFlushTimer=null,lastEnergyToast=0;
 function animateTap(){
  const button=$('tap');button.classList.remove('tap-pop');void button.offsetWidth;button.classList.add('tap-pop');
  const feedback=$('tapFeedback');if(feedback){feedback.textContent='+0.01';feedback.classList.remove('show');void feedback.offsetWidth;feedback.classList.add('show');clearTimeout(feedbackTimer);feedbackTimer=setTimeout(()=>feedback.classList.remove('show'),450);}
@@ -105,7 +105,7 @@ $('tap').addEventListener('pointerdown',event=>{
  if(tapHoldTimer)clearInterval(tapHoldTimer);
  tapHoldTimer=setInterval(queueTap,100);
 });
-function stopTapHold(){if(tapHoldTimer){clearInterval(tapHoldTimer);tapHoldTimer=null;}if(tapQueue>0)flushTapQueue();}
+function stopTapHold(){if(tapHoldTimer){clearInterval(tapHoldTimer);tapHoldTimer=null;}if(tapFlushTimer)clearTimeout(tapFlushTimer);if(tapQueue>0)tapFlushTimer=setTimeout(()=>{tapFlushTimer=null;flushTapQueue();},250);}
 $('tap').addEventListener('pointerup',stopTapHold);
 $('tap').addEventListener('pointercancel',stopTapHold);
 $('tap').addEventListener('lostpointercapture',stopTapHold);
