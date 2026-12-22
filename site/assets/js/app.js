@@ -32,10 +32,8 @@ function startInterstitialLoop(){
   if(!serverReady||!isMiniAppActive()||interstitialBusy||rewardAdBusy||serverBusy||!window.Adsgram)return;
   interstitialBusy=true;
   try{
-   // Recheck immediately before opening the ad in case Telegram closed/minimized the Mini App.
    if(isMiniAppActive())await getInterstitialController().show();
-  }
-  catch(e){console.warn('Adsgram interstitial:',e?.description||e?.message||e);}
+  }catch(e){console.warn('Adsgram interstitial:',e?.description||e?.message||e);}
   finally{
    interstitialBusy=false;
    if(serverReady&&isMiniAppActive())startInterstitialLoop();
@@ -55,27 +53,6 @@ if(tg?.onEvent){
  tg.onEvent('deactivated',onMiniAppInactive);
  tg.onEvent('activated',onMiniAppActive);
 }
- stopInterstitialLoop();
- if(!serverReady||document.visibilityState!=='visible')return;
- interstitialTimer=setTimeout(async()=>{
-  interstitialTimer=null;
-  if(!serverReady||document.visibilityState!=='visible'||interstitialBusy||rewardAdBusy||serverBusy||!window.Adsgram)return;
-  interstitialBusy=true;
-  try{await getInterstitialController().show();}
-  catch(e){console.warn('Adsgram interstitial:',e?.description||e?.message||e);}
-  finally{
-   interstitialBusy=false;
-   // Schedule the next impression only while the Mini App remains visible.
-   if(serverReady&&document.visibilityState==='visible')startInterstitialLoop();
-  }
- },60000);
-}
-document.addEventListener('visibilitychange',()=>{
- if(document.visibilityState==='visible')startInterstitialLoop();
- else stopInterstitialLoop();
-});
-window.addEventListener('pagehide',stopInterstitialLoop,{capture:true});
-window.addEventListener('beforeunload',stopInterstitialLoop,{capture:true});
 function applyServerProfile(p){if(!p)return;serverProfile={...serverProfile,...p};if(p.demo_balance!==undefined)state.balance=Number(p.demo_balance)||0;if(p.energy!==undefined)state.energy=clampEnergy(p.energy);if(p.taps!==undefined)state.taps=Number(p.taps)||0;}
 function remainingLabel(ms){const sec=Math.max(0,Math.ceil(ms/1000));return Math.floor(sec/3600)+' soat '+Math.floor(sec%3600/60)+' daqiqa';}
 
