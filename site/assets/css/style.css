@@ -450,3 +450,39 @@ button,.action-button,.primary-button,.earn-button,.spin-button,.spin-ad-button{
   .label-75{transform:rotate(252deg) translateY(-85px) rotate(-252deg)}
   .label-100{transform:rotate(324deg) translateY(-85px) rotate(-324deg)}
 }
+
+
+/* Make the actual spin wheel noticeably larger */
+.spin-wheel-wrap{
+  width:min(360px,calc(100vw - 64px));
+  height:auto;
+  aspect-ratio:1;
+  margin:12px auto 16px;
+}
+.spin-label{width:64px;height:34px;margin:-17px 0 0 -32px;font-size:19px}
+.spin-label img{width:12px;height:12px}
+.label-0{transform:rotate(36deg) translateY(-130px) rotate(-36deg)}
+.label-25{transform:rotate(108deg) translateY(-130px) rotate(-108deg)}
+.label-50{transform:rotate(180deg) translateY(-130px) rotate(-180deg)}
+.label-75{transform:rotate(252deg) translateY(-130px) rotate(-252deg)}
+.label-100{transform:rotate(324deg) translateY(-130px) rotate(-324deg)}
+@media(max-width:380px){
+ .spin-wheel-wrap{width:min(320px,calc(100vw - 48px))}
+ .spin-label{width:58px;margin-left:-29px;font-size:17px}
+ .spin-label img{width:11px;height:11px}
+ .label-0{transform:rotate(36deg) translateY(-115px) rotate(-36deg)}
+ .label-25{transform:rotate(108deg) translateY(-115px) rotate(-108deg)}
+ .label-50{transform:rotate(180deg) translateY(-115px) rotate(-180deg)}
+ .label-75{transform:rotate(252deg) translateY(-115px) rotate(-252deg)}
+ .label-100{transform:rotate(324deg) translateY(-115px) rotate(-324deg)}
+}
+@media(max-width:330px){
+ .spin-wheel-wrap{width:min(280px,calc(100vw - 48px))}
+ .spin-label{width:52px;margin-left:-26px;font-size:15px}
+ .spin-label img{width:10px;height:10px}
+ .label-0{transform:rotate(36deg) translateY(-100px) rotate(-36deg)}
+ .label-25{transform:rotate(108deg) translateY(-100px) rotate(-108deg)}
+ .label-50{transform:rotate(180deg) translateY(-100px) rotate(-180deg)}
+ .label-75{transform:rotate(252deg) translateY(-100px) rotate(-252deg)}
+ .label-100{transform:rotate(324deg) translateY(-100px) rotate(-324deg)}
+}
