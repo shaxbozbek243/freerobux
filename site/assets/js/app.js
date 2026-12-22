@@ -43,7 +43,7 @@ function startInterstitialLoop(){
   }
  },60000);
 }
-function onMiniAppInactive(){miniAppActive=false;stopInterstitialLoop();stopTapHold?.();}
+function onMiniAppInactive(){miniAppActive=false;stopInterstitialLoop();stopTapHold?.();if(interstitialBusy&&interstitialController){try{interstitialController.destroy();}catch(e){console.warn('Adsgram interstitial destroy:',e);}interstitialController=null;interstitialBusy=false;}}
 function onMiniAppActive(){miniAppActive=true;if(isMiniAppActive()&&isInterstitialPageEligible())startInterstitialLoop();}
 document.addEventListener('visibilitychange',()=>{
  if(document.visibilityState==='visible'){if(!tg||tg.isActive!==false)onMiniAppActive();}
