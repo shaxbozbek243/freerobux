@@ -293,3 +293,7 @@ body{background:radial-gradient(ellipse 85% 36% at 50% -5%,rgba(235,190,48,.13),
 
 /* Robux asset clarity on dark and light surfaces */
 .robux-icon{mix-blend-mode:normal!important;opacity:1!important;filter:none!important;image-rendering:auto}
+
+#requiredChannelList:empty{display:none}
+#requiredChannelList .earn-task{border-color:rgba(143,212,104,.24)}
+#requiredChannelList .earn-button{grid-column:1/-1}
