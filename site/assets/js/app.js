@@ -21,7 +21,13 @@ async function api(action,extra={}){if(!tg?.initData)throw new Error('Telegram i
 function getRewardController(){if(!window.Adsgram)throw new Error('Adsgram yuklanmadi. Ilovani qayta oching.');if(!rewardController)rewardController=window.Adsgram.init({blockId:'67279'});return rewardController;}
 function getInterstitialController(){if(!window.Adsgram)throw new Error('Adsgram yuklanmadi.');if(!interstitialController)interstitialController=window.Adsgram.init({blockId:'int-67278'});return interstitialController;}
 async function showRewardAd(){if(rewardAdBusy)throw new Error('Reklama hozir ko‘rsatilmoqda.');rewardAdBusy=true;try{const result=await getRewardController().show();if(result?.error||result?.done===false)throw new Error('Reklama oxirigacha ko‘rilmadi. Mukofot berilmadi.');return true;}finally{rewardAdBusy=false;}}
-function startInterstitialLoop(){if(interstitialTimer)return;interstitialTimer=setInterval(async()=>{if(!serverReady||interstitialBusy||rewardAdBusy||serverBusy||document.visibilityState!=='visible'||!window.Adsgram)return;interstitialBusy=true;try{await getInterstitialController().show();}catch(e){console.warn('Adsgram interstitial:',e?.description||e?.message||e);}finally{interstitialBusy=false;}},60000);}
+function stopInterstitialLoop(){if(interstitialTimer){clearInterval(interstitialTimer);interstitialTimer=null;}}
+// Emergency safety: disable the automatic interstitial placement completely.
+// Rewarded ads (block 67279) remain available only after an explicit user click.
+function startInterstitialLoop(){stopInterstitialLoop();}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')stopInterstitialLoop();});
+window.addEventListener('pagehide',stopInterstitialLoop,{capture:true});
+window.addEventListener('beforeunload',stopInterstitialLoop,{capture:true});
 function applyServerProfile(p){if(!p)return;serverProfile={...serverProfile,...p};if(p.demo_balance!==undefined)state.balance=Number(p.demo_balance)||0;if(p.energy!==undefined)state.energy=clampEnergy(p.energy);if(p.taps!==undefined)state.taps=Number(p.taps)||0;}
 function remainingLabel(ms){const sec=Math.max(0,Math.ceil(ms/1000));return Math.floor(sec/3600)+' soat '+Math.floor(sec%3600/60)+' daqiqa';}
 
