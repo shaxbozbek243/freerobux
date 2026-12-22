@@ -21,8 +21,40 @@ async function api(action,extra={}){if(!tg?.initData)throw new Error('Telegram i
 function getRewardController(){if(!window.Adsgram)throw new Error('Adsgram yuklanmadi. Ilovani qayta oching.');if(!rewardController)rewardController=window.Adsgram.init({blockId:'67279'});return rewardController;}
 function getInterstitialController(){if(!window.Adsgram)throw new Error('Adsgram yuklanmadi.');if(!interstitialController)interstitialController=window.Adsgram.init({blockId:'int-67278'});return interstitialController;}
 async function showRewardAd(){if(rewardAdBusy)throw new Error('Reklama hozir ko‘rsatilmoqda.');rewardAdBusy=true;try{const result=await getRewardController().show();if(result?.error||result?.done===false)throw new Error('Reklama oxirigacha ko‘rilmadi. Mukofot berilmadi.');return true;}finally{rewardAdBusy=false;}}
+let miniAppActive=tg?.isActive!==false;
+function isMiniAppActive(){return miniAppActive&&document.visibilityState==='visible'&&(!tg||tg.isActive!==false);}
 function stopInterstitialLoop(){if(interstitialTimer){clearTimeout(interstitialTimer);interstitialTimer=null;}}
 function startInterstitialLoop(){
+ stopInterstitialLoop();
+ if(!serverReady||!isMiniAppActive())return;
+ interstitialTimer=setTimeout(async()=>{
+  interstitialTimer=null;
+  if(!serverReady||!isMiniAppActive()||interstitialBusy||rewardAdBusy||serverBusy||!window.Adsgram)return;
+  interstitialBusy=true;
+  try{
+   // Recheck immediately before opening the ad in case Telegram closed/minimized the Mini App.
+   if(isMiniAppActive())await getInterstitialController().show();
+  }
+  catch(e){console.warn('Adsgram interstitial:',e?.description||e?.message||e);}
+  finally{
+   interstitialBusy=false;
+   if(serverReady&&isMiniAppActive())startInterstitialLoop();
+  }
+ },60000);
+}
+function onMiniAppInactive(){miniAppActive=false;stopInterstitialLoop();}
+function onMiniAppActive(){miniAppActive=true;if(isMiniAppActive())startInterstitialLoop();}
+document.addEventListener('visibilitychange',()=>{
+ if(document.visibilityState==='visible'){if(!tg||tg.isActive!==false)onMiniAppActive();}
+ else onMiniAppInactive();
+});
+window.addEventListener('pagehide',onMiniAppInactive,{capture:true});
+window.addEventListener('beforeunload',onMiniAppInactive,{capture:true});
+window.addEventListener('freeze',onMiniAppInactive,{capture:true});
+if(tg?.onEvent){
+ tg.onEvent('deactivated',onMiniAppInactive);
+ tg.onEvent('activated',onMiniAppActive);
+}
  stopInterstitialLoop();
  if(!serverReady||document.visibilityState!=='visible')return;
  interstitialTimer=setTimeout(async()=>{
