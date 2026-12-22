@@ -1,90 +1,40 @@
 <!doctype html>
 <html lang="uz">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#11120f">
-  <meta name="description" content="FreeRobux — mustaqil demo tap o'yini. Robux tarqatmaydi.">
-  <title>freerobux — tap game</title>
-  <link rel="stylesheet" href="./assets/css/style.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#11120f"><meta name="description" content="freerobux — mustaqil demo tap o'yini. haqiqiy robux bermaydi.">
+<title>freerobux — tap game</title><link rel="stylesheet" href="./assets/css/style.css">
 </head>
-<body>
-  <div class="app-shell">
-    <header class="topbar">
-      <a class="brand" href="#home" aria-label="freerobux bosh sahifa"><span class="brand-mark">R$</span><span>free<span class="gold">robux</span></span></a>
-      <div class="profile-chip"><span class="online-dot"></span><span id="playerName">guest player</span></div>
-    </header>
-
-    <main>
-      <section class="page active" id="home">
-        <div class="welcome-row">
-          <div><p class="eyebrow">mini tap adventure</p><h1>salom, <span id="helloName">player</span> 👋</h1></div>
-          <div class="level-pill">LVL <b id="level">1</b></div>
-        </div>
-
-        <section class="balance-card">
-          <div class="balance-top"><span class="eyebrow">demo balans</span><span class="live-pill"><i></i> game mode</span></div>
-          <div class="balance-value"><span class="robux-small">R$</span><strong id="balance">0</strong></div>
-          <div class="balance-bottom"><span>faqat o'yin ballari</span><span id="nextLevel">keyingi level: 100 ball</span></div>
-        </section>
-
-        <section class="tap-zone">
-          <div class="tap-copy"><p class="eyebrow">tap & collect</p><h2>ball yig'ish uchun<br>belgini bosing</h2></div>
-          <button class="tap-coin" id="tapButton" aria-label="demo ball yig'ish"><span class="coin-ring">R$</span><span class="tap-spark spark-one">✦</span><span class="tap-spark spark-two">✧</span></button>
-          <p class="tap-hint">har bir bosish = <b>+1 demo ball</b></p>
-          <div class="progress-wrap"><div class="progress-label"><span>keyingi level</span><b id="progressText">0 / 100</b></div><div class="progress-track"><span id="progressBar"></span></div></div>
-        </section>
-
-        <div class="section-heading"><div><p class="eyebrow">o'yin ichida</p><h2>tezkor bo'limlar</h2></div></div>
-        <div class="shortcut-grid">
-          <button class="shortcut" data-page="tasks"><span class="shortcut-icon">🎯</span><span><b>vazifalar</b><small>demo topshiriqlar</small></span><span class="arrow">›</span></button>
-          <button class="shortcut" data-page="daily"><span class="shortcut-icon">🎁</span><span><b>kunlik bonus</b><small>har kuni kirib oling</small></span><span class="arrow">›</span></button>
-          <button class="shortcut" data-page="referrals"><span class="shortcut-icon">👥</span><span><b>do'stlar</b><small>referal statistikasi</small></span><span class="arrow">›</span></button>
-          <button class="shortcut" data-page="wallet"><span class="shortcut-icon">💼</span><span><b>hamyon</b><small>demo ballar tarixi</small></span><span class="arrow">›</span></button>
-        </div>
-      </section>
-
-      <section class="page" id="tasks">
-        <div class="page-heading"><p class="eyebrow">extra points</p><h1>vazifalar 🎯</h1><p>o'yin ichidagi demo topshiriqlarni bajaring.</p></div>
-        <article class="task-card"><div class="task-icon">📣</div><div class="task-info"><b>yangiliklarni kuzatish</b><small>kanal integratsiyasi ulanmagan</small></div><span class="reward">+100</span><button class="small-btn" id="taskOne">olish</button></article>
-        <article class="task-card"><div class="task-icon">🕹️</div><div class="task-info"><b>birinchi 50 ta tap</b><small>50 marta belgini bosing</small></div><span class="reward">+25</span><button class="small-btn" id="taskTwo">olish</button></article>
-        <p class="fine-print">vazifalar hozircha faqat demo. tashqi kanal obunasi tekshirilmaydi.</p>
-      </section>
-
-      <section class="page" id="daily">
-        <div class="page-heading"><p class="eyebrow">daily reward</p><h1>kunlik bonus 🎁</h1><p>har kuni kirib, demo ball oling.</p></div>
-        <div class="daily-card"><div class="gift-art">🎁</div><p class="eyebrow">bugungi sovg'a</p><h2>+25 demo ball</h2><p id="dailyStatus">bugungi bonus hali olinmagan.</p><button class="primary-btn" id="dailyClaim">bonusni olish</button></div>
-        <p class="fine-print">bonuslar qurilmangizda saqlanadi. brauzer ma'lumotlari o'chirilsa, natijalar ham yo'qolishi mumkin.</p>
-      </section>
-
-      <section class="page" id="referrals">
-        <div class="page-heading"><p class="eyebrow">invite friends</p><h1>do'stlarni chaqiring 👥</h1><p>referal bo'limi hozircha demo ko'rinishida.</p></div>
-        <div class="ref-card"><div class="ref-emoji">🤝</div><div class="ref-number" id="refCount">0</div><p>taklif qilingan do'stlar</p><div class="ref-link" id="refLink">telegram bot ulanmagan</div><button class="primary-btn" id="copyRef">havolani nusxalash</button></div>
-        <p class="fine-print">bot username kiritilmagani uchun haqiqiy taklif havolasi yaratilmagan. referal mukofoti berilmaydi.</p>
-      </section>
-
-      <section class="page" id="wallet">
-        <div class="page-heading"><p class="eyebrow">your game stats</p><h1>hamyon 💼</h1><p>bu yerdagi qiymatlar haqiqiy pul yoki robux emas.</p></div>
-        <div class="wallet-total"><span class="eyebrow">jami demo ball</span><strong id="walletBalance">0</strong><span>R$ game points</span></div>
-        <div class="stats-grid"><div class="stat-box"><small>jami tap</small><b id="tapCount">0</b></div><div class="stat-box"><small>kunlik bonus</small><b id="bonusCount">0</b></div><div class="stat-box"><small>level</small><b id="walletLevel">1</b></div><div class="stat-box"><small>vazifa</small><b id="taskCount">0</b></div></div>
-        <div class="section-heading"><div><p class="eyebrow">account</p><h2>o'yinchi nomi</h2></div></div>
-        <input class="text-input" id="nameInput" maxlength="18" placeholder="nickname kiriting">
-        <button class="primary-btn full" id="saveName">saqlash</button>
-        <button class="reset-btn" id="resetGame">demo natijalarni qayta boshlash</button>
-      </section>
-
-      <section class="disclaimer">mustaqil fan-made mini o'yin. roblox bilan hamkorlik yo'q. bu o'yin haqiqiy robux bermaydi.</section>
-    </main>
-
-    <nav class="bottom-nav" aria-label="asosiy navigatsiya">
-      <button class="nav-item active" data-page="home"><span>⌂</span><small>asosiy</small></button>
-      <button class="nav-item" data-page="tasks"><span>✦</span><small>vazifa</small></button>
-      <button class="nav-item" data-page="daily"><span>🎁</span><small>bonus</small></button>
-      <button class="nav-item" data-page="referrals"><span>♧</span><small>do'stlar</small></button>
-      <button class="nav-item" data-page="wallet"><span>▣</span><small>hamyon</small></button>
-    </nav>
-    <div class="toast" id="toast" role="status"></div>
-  </div>
-  <script src="./assets/js/app.js" defer></script>
-</body>
-</html>
+<body><div class="app">
+<header class="topbar"><a class="brand" href="./"><span class="logo">R$</span>free<span class="gold">robux</span></a><span class="user-chip">● <b id="playerName">player</b></span></header>
+<main>
+<section class="page active" id="home">
+<div class="welcome"><div><small>mini tap adventure</small><h1>salom, <span id="helloName">player</span> 👋</h1></div><span class="level">LVL <b id="level">1</b></span></div>
+<div class="balance"><div class="between"><small>demo balans</small><small class="status">● game mode</small></div><div class="amount"><span>R$</span><b id="balance">0</b></div><div class="between muted"><small>faqat o'yin ballari</small><small id="nextLevel">keyingi level: 100</small></div></div>
+<div class="tap-panel"><small>tap & collect</small><h2>ball yig'ish uchun<br>belgini bosing</h2><button class="tap" id="tapButton" aria-label="demo ball yig'ish">R$<i>✦</i></button><p>har bosish = <b>+1 demo ball</b></p><div class="between muted"><small>keyingi level</small><small id="progressText">0 / 100</small></div><div class="track"><span id="progressBar"></span></div></div>
+<h2 class="section-title">tezkor bo'limlar</h2><div class="tiles">
+<button data-page="tasks"><i>🎯</i><b>vazifalar</b><small>demo topshiriqlar</small></button>
+<button data-page="daily"><i>🎁</i><b>kunlik bonus</b><small>har kuni kirib oling</small></button>
+<button data-page="referrals"><i>👥</i><b>do'stlar</b><small>referal statistikasi</small></button>
+<button data-page="wallet"><i>💼</i><b>hamyon</b><small>demo ballar tarixi</small></button>
+</div>
+</section>
+<section class="page" id="tasks"><header class="page-head"><small>extra points</small><h1>vazifalar 🎯</h1><p>o'yin ichidagi demo topshiriqlar.</p></header>
+<div class="task"><i>📣</i><div><b>yangiliklarni kuzatish</b><small>telegram integratsiyasi ulanmagan</small></div><strong>+100</strong><button id="taskOne">olish</button></div>
+<div class="task"><i>🕹️</i><div><b>birinchi 50 ta tap</b><small>50 marta belgini bosing</small></div><strong>+25</strong><button id="taskTwo">olish</button></div><p class="fine">vazifalar hozircha demo. tashqi kanal obunasi tekshirilmaydi.</p>
+</section>
+<section class="page" id="daily"><header class="page-head"><small>daily reward</small><h1>kunlik bonus 🎁</h1><p>har kuni kirib demo ball oling.</p></header>
+<div class="feature"><div class="gift">🎁</div><small>bugungi sovg'a</small><h2>+25 demo ball</h2><p id="dailyStatus">bugungi bonus hali olinmagan.</p><button class="primary" id="dailyClaim">bonusni olish</button></div><p class="fine">natijalar faqat shu brauzerda saqlanadi.</p>
+</section>
+<section class="page" id="referrals"><header class="page-head"><small>invite friends</small><h1>do'stlarni chaqiring 👥</h1><p>referal bo'limi demo ko'rinishida.</p></header>
+<div class="feature"><div class="gift">🤝</div><b class="big" id="refCount">0</b><p>taklif qilingan do'stlar</p><div class="ref-link">telegram bot ulanmagan</div><button class="primary" id="copyRef">havolani nusxalash</button></div><p class="fine">bot username sozlanmagan. referal mukofoti berilmaydi.</p>
+</section>
+<section class="page" id="wallet"><header class="page-head"><small>your game stats</small><h1>hamyon 💼</h1><p>bu qiymatlar haqiqiy pul yoki robux emas.</p></header>
+<div class="balance"><small>jami demo ball</small><div class="amount"><span>R$</span><b id="walletBalance">0</b></div></div>
+<div class="stats"><div><small>jami tap</small><b id="tapCount">0</b></div><div><small>kunlik bonus</small><b id="bonusCount">0</b></div><div><small>level</small><b id="walletLevel">1</b></div><div><small>vazifa</small><b id="taskCount">0</b></div></div>
+<h2 class="section-title">o'yinchi nomi</h2><input id="nameInput" class="field" maxlength="18" placeholder="nickname kiriting"><button class="primary full" id="saveName">saqlash</button><button class="reset" id="resetGame">demo natijalarni qayta boshlash</button>
+</section>
+<p class="disclaimer">mustaqil fan-made mini o'yin. roblox bilan hamkorlik yo'q. bu o'yin haqiqiy robux bermaydi.</p>
+</main>
+<nav class="nav"><button class="active" data-page="home"><i>⌂</i><small>asosiy</small></button><button data-page="tasks"><i>✦</i><small>vazifa</small></button><button data-page="daily"><i>🎁</i><small>bonus</small></button><button data-page="referrals"><i>♧</i><small>do'stlar</small></button><button data-page="wallet"><i>▣</i><small>hamyon</small></button></nav>
+<div id="toast" class="toast" role="status"></div></div><script src="./assets/js/app.js" defer></script></body></html>
