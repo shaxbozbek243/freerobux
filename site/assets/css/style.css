@@ -297,3 +297,6 @@ body{background:radial-gradient(ellipse 85% 36% at 50% -5%,rgba(235,190,48,.13),
 #requiredChannelList:empty{display:none}
 #requiredChannelList .earn-task{border-color:rgba(143,212,104,.24)}
 #requiredChannelList .earn-button{grid-column:1/-1}
+
+[hidden]{display:none!important}
+.admin-panel-button{width:100%;margin:14px 0;background:linear-gradient(135deg,#d9a441,#f2cf79);color:#17140c;font-weight:800}
