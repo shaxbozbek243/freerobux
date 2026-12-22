@@ -131,8 +131,9 @@ $('spin')?.addEventListener('click',async()=>{
   btn.disabled=credits<=0;btn.textContent=credits>0?'Qo‘shimcha spin ('+credits+')':'Bugungi spin ishlatildi';save();
  }catch(e){
   loop.cancel();wheel.style.transition='transform .35s ease';wheel.style.transform='rotate(0deg)';
-  btn.disabled=false;btn.textContent='🎡 Spin aylantirish';
-  $('spinText').textContent='Spin amalga oshmadi. Qayta urinib ko‘ring.';toast(e.message);
+  const waiting=Number(serverProfile.ad_spin_credits||0)<=0&&String(e.message||'').includes('Keyingi bepul');
+  btn.disabled=waiting;btn.textContent=waiting?'24 soatlik taymer':'🎡 Spin aylantirish';
+  $('spinText').textContent='Spin amalga oshmadi. '+(waiting?'Qo‘shimcha spin uchun reklama ko‘ring yoki taymer tugashini kuting.':'Qayta urinib ko‘ring.');toast(e.message);
  }finally{serverBusy=false;}
 });
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(location.href);toast('Havola nusxalandi. Bot referali keyin ulanadi.');}catch{toast('Havolani nusxalash uchun bot ulanishi kerak.');}});
