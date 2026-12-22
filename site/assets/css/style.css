@@ -329,3 +329,26 @@ body{background:radial-gradient(ellipse 85% 36% at 50% -5%,rgba(235,190,48,.13),
 .spin-ad-button{width:100%;margin-top:9px}
 .spin-ad-note{display:block;margin-top:8px;color:#899184;font-size:9px}
 @media(max-width:360px){.spin-wheel-wrap{width:190px;height:190px}.spin-label{transform-origin:center}.label-0{transform:rotate(36deg) translateY(-66px) rotate(-36deg)}.label-25{transform:rotate(108deg) translateY(-66px) rotate(-108deg)}.label-50{transform:rotate(180deg) translateY(-66px) rotate(-180deg)}.label-75{transform:rotate(252deg) translateY(-66px) rotate(-252deg)}.label-100{transform:rotate(324deg) translateY(-66px) rotate(-324deg)}}
+
+
+/* Refined inline spin experience — compact, tactile and always visible in the home page */
+.spin-card{margin:14px 0 20px;padding:15px 14px 16px;border:1px solid rgba(245,200,66,.22);border-radius:21px;background:radial-gradient(ellipse at 50% 35%,rgba(245,200,66,.10),transparent 58%),linear-gradient(155deg,#1b2119,#10140f 76%);box-shadow:0 12px 28px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.045)}
+.spin-heading h2{font-size:19px;letter-spacing:-.35px;margin:4px 0 2px}
+.spin-heading p{font-size:10px;margin:3px 0 8px}
+.spin-result{display:inline-flex;align-items:center;justify-content:center;min-height:27px;margin:4px auto 0;padding:4px 13px;border:1px solid rgba(255,225,138,.18);border-radius:999px;background:rgba(245,200,66,.09);font-size:15px;line-height:1.2}
+.spin-wheel-wrap{width:190px;height:190px;margin:5px auto 9px}
+.spin-wheel{border-width:6px;background:conic-gradient(from -36deg,#f6cf55 0deg 72deg,#263326 72deg 144deg,#eab83f 144deg 216deg,#263326 216deg 288deg,#f6cf55 288deg 360deg);box-shadow:0 7px 20px rgba(0,0,0,.42),0 0 20px rgba(245,200,66,.13),inset 0 0 0 2px rgba(255,255,255,.12)}
+.spin-wheel::after{width:30px;height:30px;border-width:3px;box-shadow:0 2px 8px #0009,0 0 0 5px rgba(14,18,13,.32)}
+.spin-label{width:42px;height:26px;margin:-13px 0 0 -21px;font-size:16px;text-shadow:0 1px 2px rgba(255,255,255,.55)}
+.label-0{transform:rotate(36deg) translateY(-67px) rotate(-36deg)}
+.label-25{transform:rotate(108deg) translateY(-67px) rotate(-108deg)}
+.label-50{transform:rotate(180deg) translateY(-67px) rotate(-180deg)}
+.label-75{transform:rotate(252deg) translateY(-67px) rotate(-252deg)}
+.label-100{transform:rotate(324deg) translateY(-67px) rotate(-324deg)}
+.spin-pointer{margin:0 auto -10px;border-left-width:11px;border-right-width:11px;border-top-width:22px;border-top-color:#fff0a0}
+.spin-caption{min-height:16px;margin:5px 0 10px;font-size:10px}
+.spin-button{min-height:47px;border-radius:14px;font-size:13px;font-weight:950;box-shadow:0 5px 14px rgba(245,200,66,.16)}
+.spin-button:disabled{opacity:.78;cursor:wait}
+.spin-ad-button{min-height:38px;border-radius:12px;font-size:10px}
+.spin-ad-note{font-size:8px;margin-top:6px}
+@media(max-width:360px){.spin-wheel-wrap{width:176px;height:176px}.label-0{transform:rotate(36deg) translateY(-61px) rotate(-36deg)}.label-25{transform:rotate(108deg) translateY(-61px) rotate(-108deg)}.label-50{transform:rotate(180deg) translateY(-61px) rotate(-180deg)}.label-75{transform:rotate(252deg) translateY(-61px) rotate(-252deg)}.label-100{transform:rotate(324deg) translateY(-61px) rotate(-324deg)}}
