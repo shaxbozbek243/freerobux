@@ -70,7 +70,7 @@ $('spin')?.addEventListener('click',async()=>{
   const matrix=getComputedStyle(wheel).transform;
   let current=0;
   if(matrix&&matrix!=='none'){
-   const values=matrix.match(/^matrix\\(([^)]+)\\)$/);
+   const values=matrix.match(/^matrix\(([^)]+)\)$/);
    if(values){const parts=values[1].split(',').map(Number);current=Math.atan2(parts[1],parts[0])*180/Math.PI;if(current<0)current+=360;}
   }
   loop.cancel();
