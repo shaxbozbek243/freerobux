@@ -11,7 +11,7 @@
 <body>
 <div class="app">
   <header class="top">
-    <div class="brand-mark">R$</div>
+    <div class="brand-mark"><img class="robux-icon" src="https://img.icons8.com/color/96/robux--v1.png" alt="Robux"></div>
     <div class="brand-copy"><b>freerobux</b><small>mini game · demo</small></div>
     <div class="player-chip"><span class="online-dot"></span><span id="player">player</span></div>
   </header>
@@ -20,36 +20,36 @@
     <section class="page active" id="home">
       <div class="welcome"><div><small class="eyebrow">XUSH KELIBSIZ</small><h1>Salom, <span id="welcomeName">o'yinchi</span> 👋</h1></div><div class="level-pill" id="level">LVL 1</div></div>
       <div class="balance-card">
-        <div class="balance-top"><span>JAMI DEMO ROBUX</span><span class="coin-tag">◈ ROBUX</span></div>
-        <div class="balance-number"><strong id="balance">0</strong><span>R$</span></div>
+        <div class="balance-top"><span>JAMI DEMO ROBUX</span><span class="coin-tag"><img class="robux-icon tiny" src="https://img.icons8.com/color/96/robux--v1.png" alt=""> ROBUX</span></div>
+        <div class="balance-number"><strong id="balance">0</strong><img class="robux-icon currency-icon" src="https://img.icons8.com/color/96/robux--v1.png" alt="Robux"></div>
         <div class="balance-bottom"><span>Haqiqiy Robux emas</span><span id="walletBalance">0 R$</span></div>
       </div>
       <div class="tap-area">
         <div class="tap-heading"><div><small class="eyebrow">ASOSIY O'YIN</small><h2>Tap qilib Robux yig'ing</h2></div><div class="tap-count"><b id="taps">0</b><small>jami tap</small></div></div>
-        <div class="coin-stage"><div class="coin-glow"></div><button id="tap" aria-label="demo Robux yig'ish"><span class="coin-inner"><b>R$</b><small>TAP</small></span></button></div>
+        <div class="coin-stage"><div class="coin-glow"></div><button id="tap" aria-label="demo Robux yig'ish"><span class="coin-inner"><img class="robux-icon tap-robux-icon" src="https://img.icons8.com/color/96/robux--v1.png" alt="Robux"><small>TAP</small></span></button></div>
         <p class="tap-hint">Har bosishda <b>+1 demo Robux</b></p>
         <div class="progress-meta"><span>Keyingi level</span><b id="levelProgress">0 / 100</b></div>
         <div class="track"><span id="progress"></span></div>
       </div>
       <div class="section-heading"><h3>Tezkor bo'limlar</h3><small>O'YIN MENYUSI</small></div>
       <div class="tiles">
-        <button data-page="tasks"><span class="tile-icon">◈</span><span><b>Vazifalar</b><small>Robux yig'ing</small></span><span class="tile-arrow">›</span></button>
+        <button data-page="tasks"><span class="tile-icon"><img class="robux-icon" src="https://img.icons8.com/color/96/robux--v1.png" alt="Robux"></span><span><b>Vazifalar</b><small>Robux yig'ing</small></span><span class="tile-arrow">›</span></button>
         <button data-page="daily"><span class="tile-icon">🎁</span><span><b>Kunlik bonus</b><small>Har kuni sovg'a</small></span><span class="tile-arrow">›</span></button>
         <button data-page="ref"><span class="tile-icon">♧</span><span><b>Do'stlar</b><small>Taklif qilish</small></span><span class="tile-arrow">›</span></button>
         <button data-page="wallet"><span class="tile-icon">▣</span><span><b>Profil</b><small>Hisobingiz</small></span><span class="tile-arrow">›</span></button>
       </div>
-      <p class="disclaimer">FreeRobux — mustaqil fan-made o'yin. Roblox bilan hamkorlik yo'q va haqiqiy Robux berilmaydi. Bu yerdagi R$ faqat demo hisoblagichidir. <a href="./privacy-policy.html">maxfiylik siyosati</a></p>
+      <p class="disclaimer">FreeRobux — mustaqil fan-made o'yin. Roblox bilan hamkorlik yo'q va haqiqiy Robux berilmaydi. Bu yerdagi Robux faqat demo hisoblagichidir. <a href="./privacy-policy.html">maxfiylik siyosati</a></p>
     </section>
 
     <section class="page subpage" id="tasks">
       <div class="subhead"><small class="eyebrow">TOPSHIRIQLAR</small><h1>Vazifalar <span>✦</span></h1><p>O'yin ichidagi demo Robux yig'ish uchun vazifalarni bajaring.</p></div>
-      <div class="task-card"><div class="task-icon">◈</div><div class="task-info"><b>Birinchi 50 ta tap</b><small>Belgini 50 marta bosing</small><div class="task-progress"><span id="taskProgress"></span></div><small id="taskCount">0 / 50</small></div><div class="reward">+25<small>R$</small></div><button id="task" class="action-button">Olish</button></div>
+      <div class="task-card"><div class="task-icon"><img class="robux-icon" src="https://img.icons8.com/color/96/robux--v1.png" alt="Robux"></div><div class="task-info"><b>Birinchi 50 ta tap</b><small>Belgini 50 marta bosing</small><div class="task-progress"><span id="taskProgress"></span></div><small id="taskCount">0 / 50</small></div><div class="reward">+25<img class="robux-icon reward-icon" src="https://img.icons8.com/color/96/robux--v1.png" alt="Robux"></div><button id="task" class="action-button">Olish</button></div>
       <p class="fine">Telegram kanal vazifalari hozircha ulanmagan.</p>
     </section>
 
     <section class="page subpage" id="daily">
       <div class="subhead"><small class="eyebrow">SOVG'ALAR</small><h1>Kunlik bonus <span>🎁</span></h1><p>Har kuni kirib, o'yin bonusini oling.</p></div>
-      <div class="daily-card"><div class="gift-orb">🎁</div><small>KUNLIK MUKOFOT</small><strong>+25</strong><b>DEMO ROBUX · R$</b><p id="dailyText">bugungi bonus hali olinmagan.</p><button id="claim" class="primary-button">Bonusni olish</button></div>
+      <div class="daily-card"><div class="gift-orb">🎁</div><small>KUNLIK MUKOFOT</small><strong>+25</strong><b class="inline-robux">DEMO ROBUX <img class="robux-icon tiny" src="https://img.icons8.com/color/96/robux--v1.png" alt="Robux"></b><p id="dailyText">bugungi bonus hali olinmagan.</p><button id="claim" class="primary-button">Bonusni olish</button></div>
     </section>
 
     <section class="page subpage" id="ref">
@@ -59,8 +59,8 @@
 
     <section class="page subpage" id="wallet">
       <div class="subhead"><small class="eyebrow">O'YINCHI</small><h1>Profil <span>◉</span></h1><p>O'yin ichidagi ma'lumotlaringiz.</p></div>
-      <div class="profile-card"><div class="avatar">R$</div><div><b id="profileName">player</b><small>FreeRobux o'yinchisi</small></div><div class="level-pill" id="profileLevel">LVL 1</div></div>
-      <div class="stats-grid"><div><small>DEMO ROBUX · R$</small><b id="profileBalance">0</b></div><div><small>JAMI TAP</small><b id="profileTaps">0</b></div></div>
+      <div class="profile-card"><div class="avatar"><img class="robux-icon avatar-icon" src="https://img.icons8.com/color/96/robux--v1.png" alt="Robux"></div><div><b id="profileName">player</b><small>FreeRobux o'yinchisi</small></div><div class="level-pill" id="profileLevel">LVL 1</div></div>
+      <div class="stats-grid"><div><small class="inline-robux">DEMO ROBUX <img class="robux-icon tiny" src="https://img.icons8.com/color/96/robux--v1.png" alt="Robux"></small><b id="profileBalance">0</b></div><div><small>JAMI TAP</small><b id="profileTaps">0</b></div></div>
       <div class="settings-card"><label for="nickname">O'yinchi nomi</label><input id="nickname" maxlength="18" placeholder="nickname"><button id="save" class="primary-button">Saqlash</button></div>
       <p class="disclaimer">Balans faqat ushbu qurilmada saqlanadi va pul qiymatiga ega emas. <a href="./privacy-policy.html">maxfiylik siyosati</a></p>
     </section>
