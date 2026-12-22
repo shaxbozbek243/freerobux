@@ -582,3 +582,50 @@ button,.action-button,.primary-button,.earn-button,.spin-button,.spin-ad-button{
  .label-75{transform:rotate(216deg) translateY(-88px) rotate(-216deg)}
  .label-100{transform:rotate(288deg) translateY(-88px) rotate(-288deg)}
 }
+
+
+/* Bright, consistent rewarded-ad buttons */
+#recharge,#claim,#spinAd,.spin-ad-button,.ad-earn-button{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  color:#241603!important;
+  font-weight:1000!important;
+  border:1px solid #fff0a6!important;
+  background:linear-gradient(115deg,#fff5a8 0%,#ffd84f 28%,#ffb52e 62%,#ffe77b 100%)!important;
+  box-shadow:0 7px 20px rgba(255,190,45,.32),0 0 0 1px rgba(255,224,111,.18),0 0 22px rgba(255,193,54,.2),inset 0 1px 0 rgba(255,255,255,.85)!important;
+  text-shadow:0 1px 0 rgba(255,255,255,.45);
+  animation:adButtonPulse 2s ease-in-out infinite;
+}
+#recharge::after,#claim::after,#spinAd::after,.spin-ad-button::after,.ad-earn-button::after{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:-20% auto -20% -55%;
+  width:42%;
+  transform:skewX(-18deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.82),transparent);
+  animation:adButtonShine 3s ease-in-out infinite;
+  pointer-events:none;
+}
+#recharge:hover:not(:disabled),#claim:hover:not(:disabled),#spinAd:hover:not(:disabled),.spin-ad-button:hover:not(:disabled),.ad-earn-button:hover:not(:disabled){
+  filter:brightness(1.12) saturate(1.12)!important;
+  box-shadow:0 9px 26px rgba(255,190,45,.42),0 0 26px rgba(255,210,82,.3),inset 0 1px 0 #fff!important;
+}
+#recharge:disabled,#claim:disabled,#spinAd:disabled,.spin-ad-button:disabled,.ad-earn-button:disabled{
+  opacity:.58!important;
+  filter:saturate(.55)!important;
+  animation:none!important;
+}
+@keyframes adButtonPulse{
+  0%,100%{box-shadow:0 7px 20px rgba(255,190,45,.28),0 0 0 1px rgba(255,224,111,.16),inset 0 1px 0 rgba(255,255,255,.85)}
+  50%{box-shadow:0 9px 27px rgba(255,190,45,.45),0 0 18px rgba(255,210,82,.24),inset 0 1px 0 #fff}
+}
+@keyframes adButtonShine{
+  0%,35%{left:-55%}
+  75%,100%{left:125%}
+}
+@media(prefers-reduced-motion:reduce){
+  #recharge,#claim,#spinAd,.spin-ad-button,.ad-earn-button{animation:none!important}
+  #recharge::after,#claim::after,#spinAd::after,.spin-ad-button::after,.ad-earn-button::after{animation:none!important}
+}
