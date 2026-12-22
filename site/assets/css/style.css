@@ -235,3 +235,16 @@ button:disabled::after { display:none; }
 .ref-card>p{font-size:10px;line-height:1.6;color:var(--muted);margin:14px 0 18px}
 .ref-card .primary-button{max-width:280px}
 @media(max-width:360px){.earn-task{grid-template-columns:36px minmax(0,1fr) auto;gap:8px;padding:11px}.earn-icon{width:35px;height:35px}.earn-copy b{font-size:10px}.earn-copy small{font-size:8px}}
+
+/* Energy meter */
+.energy-card{margin:0 2px 15px;padding:12px 13px;border:1px solid rgba(143,212,104,.18);border-radius:15px;background:linear-gradient(145deg,rgba(27,39,25,.88),rgba(17,24,17,.95))}
+.energy-top,.energy-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.energy-top{font-size:9px;font-weight:900;letter-spacing:.8px;color:#b8d99e}
+.energy-top b{font-size:11px;color:#efffdf;font-variant-numeric:tabular-nums}
+.energy-track{height:7px;margin:9px 0;background:#283527;border-radius:99px;overflow:hidden}
+.energy-track span{display:block;width:100%;height:100%;border-radius:99px;background:linear-gradient(90deg,#70b94d,#b8e77a);transition:width .2s ease}
+.energy-bottom small{font-size:8px;color:var(--muted)}
+.energy-bottom button{border:1px solid rgba(143,212,104,.3);border-radius:9px;background:rgba(143,212,104,.1);color:#c8f0ad;padding:7px 9px;font-size:8px;font-weight:800}
+.energy-bottom button:active{transform:scale(.96)}
+.energy-bottom button:disabled{opacity:.55}
+@media(max-width:360px){.energy-bottom button{font-size:7px;padding:7px}.energy-bottom small{font-size:7px}}
