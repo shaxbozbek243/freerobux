@@ -73,7 +73,8 @@ $('recharge').addEventListener('click',async()=>{
  if(Number(state.energy)>=MAX_ENERGY)return toast('Energiya allaqachon to‘liq.');
  const button=$('recharge');button.disabled=true;
  try{
-  for(let i=0;i<3;i++){
+  const adsNeeded=Math.max(1,3-(Number(serverProfile.energy_ad_progress)||0));
+  for(let i=0;i<adsNeeded;i++){
    await showRewardAd();
    const result=await api('claim_ad_reward',{placement:'energy'});
    applyServerProfile(result.profile);render();
