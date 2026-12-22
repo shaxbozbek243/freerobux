@@ -164,7 +164,7 @@ function renderTasks(tasks,claims){
  const adDesc=document.createElement('small');adDesc.textContent='Videoni oxirigacha ko‘ring va demo mukofot oling.';
  adCopy.append(adTitle,adDesc);
  const adReward=document.createElement('div');adReward.className='earn-reward';adReward.textContent='+15 Robux';
- const adButton=document.createElement('button');adButton.className='earn-button';adButton.textContent='Reklama ko‘rish · +15 Robux';
+ const adButton=document.createElement('button');adButton.className='earn-button ad-earn-button';adButton.textContent='Reklama ko‘rish · +15 Robux';
  const taskAdAt=serverProfile.last_task_ad_at?new Date(serverProfile.last_task_ad_at).getTime():0;
  const taskAdLeft=taskAdAt?86400000-(Date.now()-taskAdAt):0;
  if(taskAdLeft>0){adButton.disabled=true;adButton.textContent='Yana '+remainingLabel(taskAdLeft);}
@@ -180,7 +180,7 @@ function renderTasks(tasks,claims){
   copy.append(title,desc);
   const reward=document.createElement('div');reward.className='earn-reward';reward.textContent='+'+(Number(task.reward)||0)+' Robux';
   card.append(icon,copy,reward);
-  const action=document.createElement('button');action.className='earn-button';
+  const action=document.createElement('button');action.className='earn-button'+(type==='ad'?' ad-earn-button':'');
   if(claimed.has(String(task.id))){action.textContent='Mukofot olingan';action.disabled=true;}
   else {
    action.textContent=type==='ad'?'Reklama ko‘rish · +'+(Number(task.reward)||0)+' Robux':type==='channel'?'Obuna bo‘lish · Tekshirish':type==='chat'?'Chatga kirish · Tekshirish':'Bajarildi · Tekshirish';
