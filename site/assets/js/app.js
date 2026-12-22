@@ -53,12 +53,40 @@ $('tap').addEventListener('click',()=>{
  save();
 });
 $('recharge').addEventListener('click',()=>toast('3 ta reklama ulanishi keyingi bosqichda. Hozircha energiya avtomatik berilmaydi.'));
-$('claim').addEventListener('click',()=>{if(state.last===today())return toast('Kunlik bonus allaqachon olingan');if(serverReady){api('daily').then(d=>{state.balance+=Number(d.reward||REWARDS.daily);state.last=today();save();toast('+'+REWARDS.daily+' demo Robux!');}).catch(e=>toast(e.message));return;}state.last=today();state.balance=Math.round((state.balance+REWARDS.daily)*100)/100;save();toast('+'+REWARDS.daily+' demo Robux!');});
-$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(location.href);toast('Havola nusxalandi. Bot referali keyin ulanadi.');}catch{toast('Havolani nusxalash uchun bot ulanishi kerak.');}});
+$('claim').addEventListener('click',()=>toast('Kunlik +25 ochko reklamani to‘liq ko‘rganingiz tasdiqlangandan keyin beriladi. Reklama provayderi hali ulanmagan.'));
+$('spin')?.addEventListener('click',async()=>{if(!serverReady)return toast('Aylantirish uchun Telegram ilovasini qayta oching.');const btn=$('spin');btn.disabled=true;try{const d=await api('spin');const reward=Number(d.reward)||0;state.balance=Math.round((state.balance+reward)*100)/100;$('spinResult').textContent='+'+reward;$('spinText').textContent='Tabriklaymiz! '+reward+' ta o‘yin ochkosi qo‘shildi. Keyingi bepul aylantirish 24 soatdan keyin.';btn.textContent='Bugungi aylantirish olindi';save();}catch(e){toast(e.message);}finally{btn.disabled=true;}});$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(location.href);toast('Havola nusxalandi. Bot referali keyin ulanadi.');}catch{toast('Havolani nusxalash uchun bot ulanishi kerak.');}});
 document.querySelectorAll('[data-task]').forEach(button=>button.addEventListener('click',()=>{const type=button.dataset.task;const amount=type==='reward-ad'?REWARDS.ad:type==='channel'?REWARDS.channel:REWARDS.chat;toast('Mukofot: +'+amount+' demo Robux. Bu topshiriq tekshiruvi hali ulanmagan.');}));
 $('save').addEventListener('click',()=>{const name=$('nickname').value.trim().replace(/[^a-zA-Z0-9_]/g,'').slice(0,18);if(name.length<2)return toast('Nickname kamida 2 ta belgi bo‘lsin');state.name=name;save();toast('Profil saqlandi');});
 render();
 $('adminPanelButton')?.addEventListener('click',()=>{window.location.href='./admin.html';});
-(async()=>{try{const d=await api('bootstrap');serverReady=true;const p=d.profile||{};if(Number(tgUser?.id)===8709569916&&d.isAdmin===true){const adminButton=$('adminPanelButton');if(adminButton)adminButton.hidden=false;}state.balance=Number(p.demo_balance)||0;state.energy=Number(p.energy??MAX_ENERGY);state.taps=Number(p.taps)||0;if(p.first_name&&!saved.name)state.name=p.first_name;render();persist();await renderRequiredChannels();}catch(e){console.warn('FreeRobux API:',e.message);}})();
+(async()=>{try{const d=await api('bootstrap');serverReady=true;const p=d.profile||{};if(Number(tgUser?.id)===8709569916&&d.isAdmin===true){const adminButton=$('adminPanelButton');if(adminButton)adminButton.hidden=false;}state.balance=Number(p.demo_balance)||0;state.energy=Number(p.energy??MAX_ENERGY);state.taps=Number(p.taps)||0;if(p.first_name&&!saved.name)state.name=p.first_name;render();persist();await renderRequiredChannels();renderTasks(d.tasks||[],d.claims||[]);}catch(e){console.warn('FreeRobux API:',e.message);}})();
+function renderTasks(tasks,claims){
+ const host=$('dynamicTaskList');if(!host)return;host.replaceChildren();
+ const claimed=new Set((claims||[]).map(x=>String(x.task_id)));
+ for(const task of (tasks||[])){
+  const type=String(task.task_type||'custom');
+  const card=document.createElement('article');card.className='earn-task';
+  const icon=document.createElement('div');icon.className='earn-icon '+(type==='chat'?'chat-icon':'channel-icon');icon.textContent=type==='chat'?'☏':type==='ad'?'▶':'✈';
+  const copy=document.createElement('div');copy.className='earn-copy';
+  const title=document.createElement('b');title.textContent=task.title||'Topshiriq';
+  const desc=document.createElement('small');desc.textContent=task.description||'Topshiriqni bajaring';
+  copy.append(title,desc);
+  const reward=document.createElement('div');reward.className='earn-reward';reward.textContent='+'+(Number(task.reward)||0)+' ochko';
+  card.append(icon,copy,reward);
+  const action=document.createElement('button');action.className='earn-button';
+  if(claimed.has(String(task.id))){action.textContent='Mukofot olingan';action.disabled=true;}
+  else if(type==='ad'){action.textContent='Reklama provayderi ulanmagan';action.disabled=true;}
+  else {
+   action.textContent=type==='channel'?'Obuna bo‘lish · Tekshirish':type==='chat'?'Chatga kirish · Tekshirish':'Bajarildi · Tekshirish';
+   action.addEventListener('click',async()=>{
+    if(task.target_url){if(tg?.openTelegramLink)tg.openTelegramLink(task.target_url);else window.open(task.target_url,'_blank');}
+    action.disabled=true;
+    try{const result=await api('claim_task',{task_id:task.id});const amount=Number(result.reward)||0;state.balance=Math.round((state.balance+amount)*100)/100;save();action.textContent='Mukofot olindi';toast('+'+amount+' o‘yin ochkosi qo‘shildi');}
+    catch(e){action.disabled=false;toast(e.message);}
+   });
+  }
+  card.append(action);host.append(card);
+ }
+}
 async function renderRequiredChannels(){const host=$('requiredChannelList');if(!host||!serverReady)return;try{const d=await api('check_required');const missing=d.missing||[];host.replaceChildren();if(!missing.length)return;const heading=document.createElement('div');heading.className='interstitial-note';heading.innerHTML='<span class="pulse-dot"></span><div><b>Majburiy obuna</b><small>O‘yinni davom ettirish uchun quyidagi kanallarga obuna bo‘ling.</small></div>';host.append(heading);for(const ch of missing){const card=document.createElement('article');card.className='earn-task';const icon=document.createElement('div');icon.className='earn-icon channel-icon';icon.textContent='✈';const copy=document.createElement('div');copy.className='earn-copy';const title=document.createElement('b');title.textContent=ch.title;const small=document.createElement('small');small.textContent='Obuna bo‘lish shart';copy.append(title,small);const reward=document.createElement('div');reward.className='earn-reward';reward.textContent='Majburiy';const go=document.createElement('button');go.className='earn-button';go.textContent='O‘tish';go.onclick=()=>tg?.openTelegramLink?tg.openTelegramLink(ch.invite_url):window.open(ch.invite_url,'_blank');const verify=document.createElement('button');verify.className='earn-button';verify.textContent='Obuna bo‘ldim · Tekshirish';verify.onclick=async()=>{try{const result=await api('check_required');if(!result.missing?.length){host.replaceChildren();toast('Obuna tasdiqlandi!');}else toast('Hali barcha kanallarga obuna bo‘lmagansiz.');}catch(e){toast(e.message);}};card.append(icon,copy,reward,go,verify);host.append(card);}}catch(e){console.warn(e.message);}}
 })();
