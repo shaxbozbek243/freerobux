@@ -14,6 +14,10 @@ state.name=String(state.name||'player').slice(0,18);
 let toastTimer,feedbackTimer;
 const tg=window.Telegram?.WebApp;
 const tgUser=tg?.initDataUnsafe?.user||null;
+const API='https://wcjysvlogqkhvhmeeoly.supabase.co/functions/v1/freerobux-api';
+let serverReady=false,serverBusy=false;
+async function api(action,extra={}){if(!tg?.initData)throw new Error('Telegram ichidan oching.');const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,initData:tg.initData,...extra})});const d=await r.json();if(!r.ok||d.error)throw new Error(d.error||'Server bilan aloqa yo‘q.');return d;}
+
 if(tg){tg.ready();tg.expand();tg.setHeaderColor?.('#10110d');tg.setBackgroundColor?.('#10110d');tg.disableVerticalSwipes?.();}
 if(tgUser){const fullName=[tgUser.first_name,tgUser.last_name].filter(Boolean).join(' ').trim();if((!saved.name||saved.name==='player')&&fullName)state.name=fullName.slice(0,18);}
 const fmt=n=>Number(n).toFixed(2);
@@ -40,6 +44,7 @@ document.querySelectorAll('[data-page]').forEach(el=>el.addEventListener('click'
 tg?.BackButton?.onClick(()=>showPage('home'));
 $('tap').addEventListener('click',()=>{
  if(state.energy<=0){toast('Energiya tugadi. 3 ta reklama ko‘rib tiklang.');return;}
+ if(serverReady&&!serverBusy){serverBusy=true;api('tap').then(d=>{if(d.profile){state.balance=Number(d.profile.demo_balance);state.energy=Number(d.profile.energy);state.taps=Number(d.profile.taps);save();}}).catch(e=>toast(e.message)).finally(()=>serverBusy=false);return;}
  state.energy=clampEnergy(state.energy-1);
  state.balance=Math.round((state.balance+0.01)*100)/100;
  state.taps+=1;
@@ -48,9 +53,10 @@ $('tap').addEventListener('click',()=>{
  save();
 });
 $('recharge').addEventListener('click',()=>toast('3 ta reklama ulanishi keyingi bosqichda. Hozircha energiya avtomatik berilmaydi.'));
-$('claim').addEventListener('click',()=>{if(state.last===today())return toast('Kunlik bonus allaqachon olingan');state.last=today();state.balance=Math.round((state.balance+REWARDS.daily)*100)/100;save();toast('+'+REWARDS.daily+' demo Robux!');});
+$('claim').addEventListener('click',()=>{if(state.last===today())return toast('Kunlik bonus allaqachon olingan');if(serverReady){api('daily').then(d=>{state.balance+=Number(d.reward||REWARDS.daily);state.last=today();save();toast('+'+REWARDS.daily+' demo Robux!');}).catch(e=>toast(e.message));return;}state.last=today();state.balance=Math.round((state.balance+REWARDS.daily)*100)/100;save();toast('+'+REWARDS.daily+' demo Robux!');});
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(location.href);toast('Havola nusxalandi. Bot referali keyin ulanadi.');}catch{toast('Havolani nusxalash uchun bot ulanishi kerak.');}});
 document.querySelectorAll('[data-task]').forEach(button=>button.addEventListener('click',()=>{const type=button.dataset.task;const amount=type==='reward-ad'?REWARDS.ad:type==='channel'?REWARDS.channel:REWARDS.chat;toast('Mukofot: +'+amount+' demo Robux. Bu topshiriq tekshiruvi hali ulanmagan.');}));
 $('save').addEventListener('click',()=>{const name=$('nickname').value.trim().replace(/[^a-zA-Z0-9_]/g,'').slice(0,18);if(name.length<2)return toast('Nickname kamida 2 ta belgi bo‘lsin');state.name=name;save();toast('Profil saqlandi');});
 render();
+(async()=>{try{const d=await api('bootstrap');serverReady=true;const p=d.profile||{};state.balance=Number(p.demo_balance)||0;state.energy=Number(p.energy??MAX_ENERGY);state.taps=Number(p.taps)||0;if(p.first_name&&!saved.name)state.name=p.first_name;render();persist();}catch(e){console.warn('FreeRobux API:',e.message);}})();
 })();
