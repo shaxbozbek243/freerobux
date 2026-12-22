@@ -11,7 +11,7 @@ state.balance=Math.max(0,Number(state.balance)||0);
 state.taps=Math.max(0,Math.floor(Number(state.taps)||0));
 state.energy=saved.energy===undefined?MAX_ENERGY:clampEnergy(saved.energy);
 state.name=String(state.name||'player').slice(0,18);
-let toastTimer,feedbackTimer;
+let toastTimer,feedbackTimer;\nlet leaderboardLoaded=false;
 const tg=window.Telegram?.WebApp;
 const tgUser=tg?.initDataUnsafe?.user||null;
 const API='https://wcjysvlogqkhvhmeeoly.supabase.co/functions/v1/freerobux-api';
@@ -54,20 +54,62 @@ function render(){
 }
 function save(){persist();render();}
 function showPage(id){document.querySelectorAll('.page').forEach(el=>el.classList.toggle('active',el.id===id));document.querySelectorAll('.nav-item').forEach(el=>el.classList.toggle('active',el.dataset.page===id));window.scrollTo({top:0,behavior:'instant'});if(tg?.BackButton){id==='home'?tg.BackButton.hide():tg.BackButton.show();}}
-document.querySelectorAll('[data-page]').forEach(el=>el.addEventListener('click',()=>showPage(el.dataset.page)));
+document.querySelectorAll('[data-page]').forEach(el=>el.addEventListener('click',()=>{showPage(el.dataset.page);if(el.dataset.page==='ranking')renderLeaderboard();}));
 tg?.BackButton?.onClick(()=>showPage('home'));
-$('tap').addEventListener('click',()=>{
- if(!serverReady){toast('Avval botdagi majburiy obunani bajaring.');return;}
- if(serverBusy)return;
- if(state.energy<=0){toast('Energiya tugadi. 3 ta reklama ko‘rib tiklang.');return;}
- if(serverReady&&!serverBusy){serverBusy=true;api('tap').then(d=>{if(d.profile){state.balance=Number(d.profile.demo_balance);state.energy=Number(d.profile.energy);state.taps=Number(d.profile.taps);save();}}).catch(e=>toast(e.message)).finally(()=>serverBusy=false);return;}
+let tapQueue=0,tapFlushBusy=false,tapHoldTimer=null,lastEnergyToast=0;
+function animateTap(){
+ const button=$('tap');button.classList.remove('tap-pop');void button.offsetWidth;button.classList.add('tap-pop');
+ const feedback=$('tapFeedback');if(feedback){feedback.textContent='+0.01';feedback.classList.remove('show');void feedback.offsetWidth;feedback.classList.add('show');clearTimeout(feedbackTimer);feedbackTimer=setTimeout(()=>feedback.classList.remove('show'),450);}
+}
+function queueTap(){
+ if(!serverReady||serverBusy)return;
+ if(state.energy<=0){
+  if(tapHoldTimer){clearInterval(tapHoldTimer);tapHoldTimer=null;}
+  if(Date.now()-lastEnergyToast>1800){toast('Energiya tugadi. 3 ta reklama ko‘rib tiklang.');lastEnergyToast=Date.now();}
+  return;
+ }
  state.energy=clampEnergy(state.energy-1);
  state.balance=Math.round((state.balance+0.01)*100)/100;
- state.taps+=1;
- const button=$('tap');button.classList.remove('tap-pop');void button.offsetWidth;button.classList.add('tap-pop');
- const feedback=$('tapFeedback');if(feedback){feedback.textContent='+0.01';feedback.classList.remove('show');void feedback.offsetWidth;feedback.classList.add('show');clearTimeout(feedbackTimer);feedbackTimer=setTimeout(()=>feedback.classList.remove('show'),550);}
- save();
+ state.taps+=1;tapQueue+=1;animateTap();render();persist();
+ if(tapQueue>=10)flushTapQueue();
+}
+async function flushTapQueue(){
+ if(tapFlushBusy||!serverReady||tapQueue<=0)return;
+ tapFlushBusy=true;
+ try{
+  while(tapQueue>0){
+   const batch=Math.min(20,tapQueue);tapQueue-=batch;
+   const d=await api('tap_batch',{count:batch});
+   if(!d.profile)throw new Error('Server javobi noto‘g‘ri.');
+   const applied=Number(d.profile.applied??batch);
+   applyServerProfile(d.profile);
+   if(applied<batch){tapQueue=0;if(tapHoldTimer){clearInterval(tapHoldTimer);tapHoldTimer=null;}toast('Energiya tugadi.');}
+   state.energy=Math.max(0,state.energy-tapQueue);
+   state.balance=Math.round((state.balance+tapQueue*0.01)*100)/100;
+   state.taps+=tapQueue;
+   render();persist();
+  }
+ }catch(e){
+  tapQueue=0;applyServerProfile(serverProfile);render();persist();toast(e.message||'Tap saqlanmadi.');
+ }finally{
+  tapFlushBusy=false;
+  if(tapQueue>0)flushTapQueue();
+ }
+}
+$('tap').addEventListener('pointerdown',event=>{
+ event.preventDefault();
+ if(!serverReady){toast('Avval botdagi majburiy obunani bajaring.');return;}
+ if(serverBusy)return;
+ try{$('tap').setPointerCapture(event.pointerId);}catch{}
+ queueTap();
+ if(tapHoldTimer)clearInterval(tapHoldTimer);
+ tapHoldTimer=setInterval(queueTap,100);
 });
+function stopTapHold(){if(tapHoldTimer){clearInterval(tapHoldTimer);tapHoldTimer=null;}if(tapQueue>0)flushTapQueue();}
+$('tap').addEventListener('pointerup',stopTapHold);
+$('tap').addEventListener('pointercancel',stopTapHold);
+$('tap').addEventListener('lostpointercapture',stopTapHold);
+$('tap').addEventListener('contextmenu',event=>event.preventDefault());
 $('recharge').addEventListener('click',async()=>{
  if(!serverReady||serverBusy||rewardAdBusy)return toast('Avval ilova yuklanishini kuting.');
  if(Number(state.energy)>=MAX_ENERGY)return toast('Energiya allaqachon to‘liq.');
@@ -192,25 +234,39 @@ function renderTasks(tasks,claims){
   copy.append(title,desc);
   const reward=document.createElement('div');reward.className='earn-reward';reward.textContent='+'+(Number(task.reward)||0)+' Robux';
   card.append(icon,copy,reward);
-  const action=document.createElement('button');action.className='earn-button'+(type==='ad'?' ad-earn-button':'');
-  if(claimed.has(String(task.id))){action.textContent='Mukofot olingan';action.disabled=true;}
-  else {
-   action.textContent=type==='ad'?'Reklama ko‘rish · +'+(Number(task.reward)||0)+' Robux':type==='channel'?'Obuna bo‘lish · Tekshirish':type==='chat'?'Chatga kirish · Tekshirish':'Bajarildi · Tekshirish';
-   action.addEventListener('click',async()=>{
-    if(type==='ad'){
-     action.disabled=true;
-     try{await showRewardAd();const result=await api('claim_task',{task_id:task.id});const amount=Number(result.reward)||0;state.balance=Math.round((state.balance+amount)*100)/100;save();action.textContent='Mukofot olindi';toast('+'+amount+' Robux qo‘shildi');}
-     catch(e){action.disabled=false;toast(e.message);}
-     return;
-    }
-    if(task.target_url){if(tg?.openTelegramLink)tg.openTelegramLink(task.target_url);else window.open(task.target_url,'_blank');}
-    action.disabled=true;
-    try{const result=await api('claim_task',{task_id:task.id});const amount=Number(result.reward)||0;state.balance=Math.round((state.balance+amount)*100)/100;save();action.textContent='Mukofot olindi';toast('+'+amount+' Robux qo‘shildi');}
-    catch(e){action.disabled=false;toast(e.message);}
-   });
+  if(claimed.has(String(task.id))){
+   const done=document.createElement('button');done.className='earn-button';done.textContent='Mukofot olingan';done.disabled=true;card.append(done);
+  }else if(type==='channel'||type==='chat'){
+   const go=document.createElement('button');go.className='earn-button';go.textContent=type==='channel'?'➜ O‘tish':'➜ Chatga kirish';
+   go.addEventListener('click',()=>{if(task.target_url){if(tg?.openTelegramLink)tg.openTelegramLink(task.target_url);else window.open(task.target_url,'_blank');}});
+   const verify=document.createElement('button');verify.className='earn-button';verify.textContent='✓ Obuna bo‘ldim';
+   verify.addEventListener('click',async()=>{verify.disabled=true;try{const result=await api('claim_task',{task_id:task.id});const amount=Number(result.reward)||0;state.balance=Math.round((state.balance+amount)*100)/100;save();verify.textContent='Mukofot olingan';go.disabled=true;toast('+'+amount+' Robux qo‘shildi');}catch(e){verify.disabled=false;toast(e.message);}});
+   card.append(go,verify);
+  }else{
+   const action=document.createElement('button');action.className='earn-button'+(type==='ad'?' ad-earn-button':'');
+   action.textContent=type==='ad'?'Reklama ko‘rish · +'+(Number(task.reward)||0)+' Robux':'Bajarildi · Tekshirish';
+   action.addEventListener('click',async()=>{action.disabled=true;try{if(type==='ad')await showRewardAd();const result=await api('claim_task',{task_id:task.id});const amount=Number(result.reward)||0;state.balance=Math.round((state.balance+amount)*100)/100;save();action.textContent='Mukofot olingan';toast('+'+amount+' Robux qo‘shildi');}catch(e){action.disabled=false;toast(e.message);}});
+   card.append(action);
   }
-  card.append(action);host.append(card);
+  host.append(card);
  }
 }
-async function renderRequiredChannels(){const host=$('requiredChannelList');if(!host||!serverReady)return;try{const d=await api('check_required');const missing=d.missing||[];host.replaceChildren();if(!missing.length)return;const heading=document.createElement('div');heading.className='interstitial-note';heading.innerHTML='<span class="pulse-dot"></span><div><b>Majburiy obuna</b><small>O‘yinni davom ettirish uchun quyidagi kanallarga obuna bo‘ling.</small></div>';host.append(heading);for(const ch of missing){const card=document.createElement('article');card.className='earn-task';const icon=document.createElement('div');icon.className='earn-icon channel-icon';icon.textContent='✈';const copy=document.createElement('div');copy.className='earn-copy';const title=document.createElement('b');title.textContent=ch.title;const small=document.createElement('small');small.textContent='Obuna bo‘lish shart';copy.append(title,small);const reward=document.createElement('div');reward.className='earn-reward';reward.textContent='Majburiy';const go=document.createElement('button');go.className='earn-button';go.textContent='O‘tish';go.onclick=()=>tg?.openTelegramLink?tg.openTelegramLink(ch.invite_url):window.open(ch.invite_url,'_blank');const verify=document.createElement('button');verify.className='earn-button';verify.textContent='Obuna bo‘ldim · Tekshirish';verify.onclick=async()=>{try{const result=await api('check_required');if(!result.missing?.length){host.replaceChildren();toast('Obuna tasdiqlandi!');}else toast('Hali barcha kanallarga obuna bo‘lmagansiz.');}catch(e){toast(e.message);}};card.append(icon,copy,reward,go,verify);host.append(card);}}catch(e){console.warn(e.message);}}
+async function renderLeaderboard(){
+ const host=$('leaderboardList');if(!host)return;
+ host.replaceChildren();const loading=document.createElement('p');loading.className='leaderboard-empty';loading.textContent='Reyting yuklanmoqda...';host.append(loading);
+ try{
+  const d=await api('leaderboard');const rows=Array.isArray(d.leaders)?d.leaders:[];
+  host.replaceChildren();
+  if(!rows.length){const empty=document.createElement('p');empty.className='leaderboard-empty';empty.textContent='Hozircha reytingda o‘yinchilar yo‘q.';host.append(empty);return;}
+  rows.forEach((player,index)=>{
+   const row=document.createElement('div');row.className='leaderboard-row';
+   const place=document.createElement('span');place.className='leaderboard-place';place.textContent=String(index+1);
+   const name=document.createElement('b');name.className='leaderboard-name';name.textContent=player.first_name||player.username||'O‘yinchi';
+   const amount=document.createElement('strong');amount.className='leaderboard-balance';amount.textContent=Number(player.demo_balance||0).toLocaleString('uz-UZ',{maximumFractionDigits:2})+' Robux';
+   row.append(place,name,amount);host.append(row);
+  });
+  leaderboardLoaded=true;
+ }catch(e){host.replaceChildren();const error=document.createElement('p');error.className='leaderboard-empty';error.textContent='Reytingni yuklab bo‘lmadi. Qayta urinib ko‘ring.';host.append(error);}
+}
+async function renderRequiredChannels(){const host=$('requiredChannelList');if(!host||!serverReady)return;try{const d=await api('check_required');const missing=d.missing||[];host.replaceChildren();if(!missing.length)return;const heading=document.createElement('div');heading.className='interstitial-note';heading.innerHTML='<span class="pulse-dot"></span><div><b>Majburiy obuna</b><small>O‘yinni davom ettirish uchun quyidagi kanallarga obuna bo‘ling.</small></div>';host.append(heading);for(const ch of missing){const card=document.createElement('article');card.className='earn-task';const icon=document.createElement('div');icon.className='earn-icon channel-icon';icon.textContent='✈';const copy=document.createElement('div');copy.className='earn-copy';const title=document.createElement('b');title.textContent=ch.title;const small=document.createElement('small');small.textContent='Obuna bo‘lish shart';copy.append(title,small);const reward=document.createElement('div');reward.className='earn-reward';reward.textContent='Majburiy';const go=document.createElement('button');go.className='earn-button';go.textContent='O‘tish';go.onclick=()=>tg?.openTelegramLink?tg.openTelegramLink(ch.invite_url):window.open(ch.invite_url,'_blank');const verify=document.createElement('button');verify.className='earn-button';verify.textContent='Obuna bo‘ldim';verify.onclick=async()=>{try{const result=await api('check_required');if(!result.missing?.length){host.replaceChildren();toast('Obuna tasdiqlandi!');}else toast('Hali barcha kanallarga obuna bo‘lmagansiz.');}catch(e){toast(e.message);}};card.append(icon,copy,reward,go,verify);host.append(card);}}catch(e){console.warn(e.message);}}
 })();
