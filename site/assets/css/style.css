@@ -300,3 +300,11 @@ body{background:radial-gradient(ellipse 85% 36% at 50% -5%,rgba(235,190,48,.13),
 
 [hidden]{display:none!important}
 .admin-panel-button{width:100%;margin:14px 0;background:linear-gradient(135deg,#d9a441,#f2cf79);color:#17140c;font-weight:800}
+
+/* Daily spin wheel */
+.spin-card{margin-top:16px;overflow:hidden;position:relative}
+.spin-wheel{width:118px;height:118px;margin:12px auto 16px;border-radius:50%;display:grid;place-items:center;font-size:48px;background:conic-gradient(#f5c842 0 45deg,#252b1d 45deg 90deg,#e4b43b 90deg 135deg,#252b1d 135deg 180deg,#f5c842 180deg 225deg,#252b1d 225deg 270deg,#e4b43b 270deg 315deg,#252b1d 315deg);border:5px solid #f4d36b;box-shadow:0 8px 24px rgba(0,0,0,.35),0 0 24px rgba(245,200,66,.13)}
+.spin-card #spin{width:100%;min-height:52px;font-size:15px}
+.spin-ad-button{width:100%;margin-top:9px;background:#242a22;color:#a9b19f;border:1px solid rgba(255,255,255,.09)}
+.spin-ad-button:disabled{opacity:.6}
+.spin-ad-note{display:block;margin-top:8px;color:var(--muted);font-size:10px;text-align:center}
