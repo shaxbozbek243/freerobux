@@ -23,34 +23,38 @@ function getRewardController(){if(!window.Adsgram)throw new Error('Adsgram yukla
 function getInterstitialController(){if(!window.Adsgram)throw new Error('Adsgram yuklanmadi.');if(!interstitialController)interstitialController=window.Adsgram.init({blockId:'int-67278'});return interstitialController;}
 async function showRewardAd(){if(!isMiniAppActive())throw new Error('Reklama faqat Mini App ochiq bo‘lganda ishlaydi.');if(rewardAdBusy)throw new Error('Reklama hozir ko‘rsatilmoqda.');rewardAdBusy=true;try{if(!isMiniAppActive())throw new Error('Mini App faol emas.');const result=await getRewardController().show();if(!isMiniAppActive())throw new Error('Mini App yopildi. Reklama mukofoti tasdiqlanmadi.');if(result?.error||result?.done===false)throw new Error('Reklama oxirigacha ko‘rilmadi. Mukofot berilmadi.');return true;}finally{rewardAdBusy=false;if(serverReady&&isMiniAppActive())startInterstitialLoop();}}
 let miniAppActive=tg?.isActive!==false;
-function isMiniAppActive(){return miniAppActive&&document.visibilityState==='visible'&&(!tg||tg.isActive!==false);}
+let pageHasFocus=document.hasFocus();
+function isMiniAppActive(){return miniAppActive&&pageHasFocus&&document.visibilityState==='visible'&&(!tg||tg.isActive!==false);}
+function isInterstitialPageEligible(){return $('home')?.classList.contains('active')===true;}
 function stopInterstitialLoop(){if(interstitialTimer!==null){clearTimeout(interstitialTimer);interstitialTimer=null;}}
 function startInterstitialLoop(){
  stopInterstitialLoop();
- if(!serverReady||!isMiniAppActive()||interstitialBusy||rewardAdBusy)return;
+ if(!serverReady||!isMiniAppActive()||!isInterstitialPageEligible()||interstitialBusy||rewardAdBusy)return;
  interstitialTimer=setTimeout(async()=>{
   interstitialTimer=null;
-  if(!serverReady||!isMiniAppActive()||interstitialBusy||rewardAdBusy||serverBusy||!window.Adsgram)return;
+  if(!serverReady||!isMiniAppActive()||!isInterstitialPageEligible()||interstitialBusy||rewardAdBusy||serverBusy||!window.Adsgram)return;
   interstitialBusy=true;
   try{
-   if(isMiniAppActive())await getInterstitialController().show();
+   if(isMiniAppActive()&&isInterstitialPageEligible())await getInterstitialController().show();
   }catch(e){console.warn('Adsgram interstitial:',e?.description||e?.message||e);}
   finally{
    interstitialBusy=false;
-   if(serverReady&&isMiniAppActive())startInterstitialLoop();
+   if(serverReady&&isMiniAppActive()&&isInterstitialPageEligible())startInterstitialLoop();
   }
  },60000);
 }
-function onMiniAppInactive(){miniAppActive=false;stopInterstitialLoop();}
-function onMiniAppActive(){miniAppActive=true;if(isMiniAppActive())startInterstitialLoop();}
+function onMiniAppInactive(){miniAppActive=false;stopInterstitialLoop();stopTapHold?.();}
+function onMiniAppActive(){miniAppActive=true;if(isMiniAppActive()&&isInterstitialPageEligible())startInterstitialLoop();}
 document.addEventListener('visibilitychange',()=>{
  if(document.visibilityState==='visible'){if(!tg||tg.isActive!==false)onMiniAppActive();}
  else onMiniAppInactive();
 });
 window.addEventListener('pagehide',onMiniAppInactive,{capture:true});
-window.addEventListener('pageshow',()=>{if(document.visibilityState==='visible'&&(!tg||tg.isActive!==false))onMiniAppActive();},{capture:true});
+window.addEventListener('pageshow',()=>{pageHasFocus=document.hasFocus();if(document.visibilityState==='visible'&&(!tg||tg.isActive!==false))onMiniAppActive();},{capture:true});
 window.addEventListener('beforeunload',onMiniAppInactive,{capture:true});
 window.addEventListener('freeze',onMiniAppInactive,{capture:true});
+window.addEventListener('blur',()=>{pageHasFocus=false;stopInterstitialLoop();stopTapHold?.();},{capture:true});
+window.addEventListener('focus',()=>{pageHasFocus=true;if(document.visibilityState==='visible'&&(!tg||tg.isActive!==false))onMiniAppActive();},{capture:true});
 if(tg?.onEvent){
  tg.onEvent('deactivated',onMiniAppInactive);
  tg.onEvent('activated',onMiniAppActive);
@@ -89,7 +93,7 @@ function render(){
  $('recharge').disabled=energy===MAX_ENERGY;
 }
 function save(){persist();render();}
-function showPage(id){document.querySelectorAll('.page').forEach(el=>el.classList.toggle('active',el.id===id));document.querySelectorAll('.nav-item').forEach(el=>el.classList.toggle('active',el.dataset.page===id));window.scrollTo({top:0,behavior:'instant'});if(tg?.BackButton){id==='home'?tg.BackButton.hide():tg.BackButton.show();}}
+function showPage(id){document.querySelectorAll('.page').forEach(el=>el.classList.toggle('active',el.id===id));document.querySelectorAll('.nav-item').forEach(el=>el.classList.toggle('active',el.dataset.page===id));window.scrollTo({top:0,behavior:'instant'});stopInterstitialLoop();if(id==='home'&&isMiniAppActive())startInterstitialLoop();if(tg?.BackButton){id==='home'?tg.BackButton.hide():tg.BackButton.show();}}
 document.querySelectorAll('[data-page]').forEach(el=>el.addEventListener('click',()=>{showPage(el.dataset.page);if(el.dataset.page==='ranking')renderLeaderboard();}));
 tg?.BackButton?.onClick(()=>showPage('home'));
 let tapQueue=0,tapFlushBusy=false,tapHoldTimer=null,tapFlushTimer=null,lastEnergyToast=0;
