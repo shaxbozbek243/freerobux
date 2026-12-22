@@ -56,7 +56,45 @@ $('tap').addEventListener('click',()=>{
 });
 $('recharge').addEventListener('click',()=>toast('3 ta reklama ulanishi keyingi bosqichda. Hozircha energiya avtomatik berilmaydi.'));
 $('claim').addEventListener('click',()=>toast('Kunlik +25 ochko reklamani to‘liq ko‘rganingiz tasdiqlangandan keyin beriladi. Reklama provayderi hali ulanmagan.'));
-$('spin')?.addEventListener('click',async()=>{if(!serverReady)return toast('Spin Telegram ilovasida ochilganda ishlaydi.');if(serverBusy)return;const btn=$('spin'),wheel=$('spinWheel');serverBusy=true;btn.disabled=true;btn.textContent='Aylanmoqda...';$('spinText').textContent='Omad g‘ildiragi aylanmoqda...';const loop=wheel.animate([{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],{duration:650,iterations:Infinity,easing:'linear'});try{const d=await api('spin');const reward=Number(d.reward)||0;const prizes=[0,25,50,75,100],index=prizes.indexOf(reward);if(index<0)throw new Error('Spin mukofoti noto‘g‘ri qaytdi.');const stop=(360-(index*72+36)+360)%360;loop.cancel();wheel.style.transition='none';wheel.style.transform='rotate(0deg)';void wheel.offsetWidth;wheel.style.transition='transform 4.8s cubic-bezier(.10,.72,.12,1)';wheel.style.transform='rotate('+(360*7+stop)+'deg)';await new Promise(resolve=>setTimeout(resolve,4900));if(d.profile?.demo_balance!==undefined)state.balance=Number(d.profile.demo_balance)||0;else state.balance=Math.round((state.balance+reward)*100)/100;$('spinResult').textContent='+'+reward+' Robux';$('spinText').textContent='Tabriklaymiz! +'+reward+' Robux yutdingiz. Keyingi bepul spin 24 soatdan keyin.';btn.textContent='Bugungi spin ishlatildi';save();}catch(e){loop.cancel();wheel.style.transition='transform .25s ease';wheel.style.transform='rotate(0deg)';btn.disabled=false;btn.textContent='🎡 Spin aylantirish';$('spinText').textContent='Spin amalga oshmadi. Qayta urinib ko‘ring.';toast(e.message);}finally{serverBusy=false;}});$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(location.href);toast('Havola nusxalandi. Bot referali keyin ulanadi.');}catch{toast('Havolani nusxalash uchun bot ulanishi kerak.');}});
+$('spin')?.addEventListener('click',async()=>{
+ if(!serverReady)return toast('Spin Telegram ilovasida ochilganda ishlaydi.');
+ if(serverBusy)return;
+ const btn=$('spin'),wheel=$('spinWheel');
+ serverBusy=true;btn.disabled=true;btn.textContent='Aylanmoqda...';
+ $('spinText').textContent='G‘ildirak aylanmoqda... omad tilaymiz!';
+ const loop=wheel.animate([{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],{duration:1350,iterations:Infinity,easing:'linear'});
+ try{
+  const d=await api('spin');
+  const reward=Number(d.reward)||0,prizes=[0,25,50,75,100],index=prizes.indexOf(reward);
+  if(index<0)throw new Error('Spin mukofoti noto‘g‘ri qaytdi.');
+  const matrix=getComputedStyle(wheel).transform;
+  let current=0;
+  if(matrix&&matrix!=='none'){
+   const values=matrix.match(/^matrix\\(([^)]+)\\)$/);
+   if(values){const parts=values[1].split(',').map(Number);current=Math.atan2(parts[1],parts[0])*180/Math.PI;if(current<0)current+=360;}
+  }
+  loop.cancel();
+  wheel.style.transition='none';
+  wheel.style.transform='rotate('+current+'deg)';
+  void wheel.offsetWidth;
+  const targetAngle=(360-(index*72)%360)%360;
+  const extra=(targetAngle-(current%360)+360)%360;
+  const finalAngle=current+360*8+extra;
+  wheel.style.transition='transform 10s cubic-bezier(.12,.72,.12,1)';
+  wheel.style.transform='rotate('+finalAngle+'deg)';
+  await new Promise(resolve=>setTimeout(resolve,10200));
+  if(d.profile?.demo_balance!==undefined)state.balance=Number(d.profile.demo_balance)||0;
+  else state.balance=Math.round((state.balance+reward)*100)/100;
+  $('spinResult').textContent='+'+reward+' Robux';
+  $('spinText').textContent='Tabriklaymiz! +'+reward+' Robux yutdingiz. Keyingi bepul spin 24 soatdan keyin.';
+  btn.textContent='Bugungi spin ishlatildi';save();
+ }catch(e){
+  loop.cancel();wheel.style.transition='transform .35s ease';wheel.style.transform='rotate(0deg)';
+  btn.disabled=false;btn.textContent='🎡 Spin aylantirish';
+  $('spinText').textContent='Spin amalga oshmadi. Qayta urinib ko‘ring.';toast(e.message);
+ }finally{serverBusy=false;}
+});
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(location.href);toast('Havola nusxalandi. Bot referali keyin ulanadi.');}catch{toast('Havolani nusxalash uchun bot ulanishi kerak.');}});
 document.querySelectorAll('[data-task]').forEach(button=>button.addEventListener('click',()=>{const type=button.dataset.task;const amount=type==='reward-ad'?REWARDS.ad:type==='channel'?REWARDS.channel:REWARDS.chat;toast('Mukofot: +'+amount+' Robux. Bu topshiriq tekshiruvi hali ulanmagan.');}));
 $('save').addEventListener('click',()=>{const name=$('nickname').value.trim().replace(/[^a-zA-Z0-9_]/g,'').slice(0,18);if(name.length<2)return toast('Nickname kamida 2 ta belgi bo‘lsin');state.name=name;save();toast('Profil saqlandi');});
 render();
