@@ -34,7 +34,7 @@ function render(){
  $('energyText').textContent=energy+' / '+MAX_ENERGY;$('energyProgress').style.width=(energy/MAX_ENERGY*100)+'%';
  $('tap').disabled=energy<=0;$('tap').classList.toggle('energy-empty',energy<=0);
  $('dailyText').textContent=state.last===today()?'bugungi bonus olindi.':'bugungi bonus hali olinmagan.';
- $('claim').disabled=state.last===today();$('claim').textContent=state.last===today()?'Bonus olindi':`+${REWARDS.daily} DEMO ROBUX · Bonusni olish`;
+ $('claim').disabled=state.last===today();$('claim').textContent=state.last===today()?'Bonus olindi':`Reklama orqali +${REWARDS.daily} Robux`;
  $('nickname').value=document.activeElement===$('nickname')?$('nickname').value:(name==='player'?'':name);
  $('recharge').disabled=energy===MAX_ENERGY;
 }
