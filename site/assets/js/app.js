@@ -18,15 +18,50 @@ const tgUser=tg?.initDataUnsafe?.user||null;
 const API='https://wcjysvlogqkhvhmeeoly.supabase.co/functions/v1/freerobux-api';
 let serverReady=false,serverBusy=false,serverProfile={},rewardAdBusy=false;
 let rewardController=null;
+const INTERSTITIAL_BLOCK_ID='int-67278';
+let interstitialTimer=null,interstitialBusy=false,interstitialController=null;
 async function api(action,extra={}){if(!tg?.initData)throw new Error('Telegram ichidan oching.');const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,initData:tg.initData,...extra})});const d=await r.json();if(!r.ok||d.error){const err=new Error(d.error||'Server bilan aloqa yo‘q.');err.payload=d;throw err;}return d;}
 function getRewardController(){if(!window.Adsgram)throw new Error('Adsgram yuklanmadi. Ilovani qayta oching.');if(!rewardController)rewardController=window.Adsgram.init({blockId:'67279'});return rewardController;}
 async function showRewardAd(){if(!isMiniAppActive())throw new Error('Reklama faqat Mini App ochiq bo‘lganda ishlaydi.');if(rewardAdBusy)throw new Error('Reklama hozir ko‘rsatilmoqda.');rewardAdBusy=true;try{if(!isMiniAppActive())throw new Error('Mini App faol emas.');const result=await getRewardController().show();if(!isMiniAppActive())throw new Error('Mini App yopildi. Reklama mukofoti tasdiqlanmadi.');if(result?.error||result?.done===false)throw new Error('Reklama oxirigacha ko‘rilmadi. Mukofot berilmadi.');return true;}finally{rewardAdBusy=false;if(serverReady&&isMiniAppActive())startInterstitialLoop();}}
 let miniAppActive=tg?.isActive!==false;
 let pageHasFocus=document.hasFocus();
 function isMiniAppActive(){return miniAppActive&&pageHasFocus&&document.visibilityState==='visible'&&(!tg||tg.isActive!==false);}
-function stopInterstitialLoop(){}
-function startInterstitialLoop(){}
-function onMiniAppInactive(){miniAppActive=false;stopInterstitialLoop();stopTapHold?.();}
+function isInterstitialPageEligible(){
+ const home=$('home');
+ return !!home&&home.classList.contains('active');
+}
+function stopInterstitialLoop(){
+ if(interstitialTimer){clearTimeout(interstitialTimer);interstitialTimer=null;}
+ if((!isMiniAppActive()||!isInterstitialPageEligible())&&interstitialController){
+  try{interstitialController.destroy?.();}catch{}
+  interstitialController=null;
+ }
+}
+function startInterstitialLoop(){
+ if(interstitialTimer||interstitialBusy||!serverReady||!isMiniAppActive()||!isInterstitialPageEligible())return;
+ interstitialTimer=setTimeout(async()=>{
+  interstitialTimer=null;
+  if(!serverReady||!isMiniAppActive()||!isInterstitialPageEligible())return;
+  interstitialBusy=true;
+  try{
+   if(!window.Adsgram)throw new Error('Adsgram SDK hali yuklanmagan.');
+   if(!interstitialController)interstitialController=window.Adsgram.init({blockId:INTERSTITIAL_BLOCK_ID});
+   if(!isMiniAppActive()||!isInterstitialPageEligible())return;
+   await interstitialController.show();
+  }catch(e){
+   console.warn('FreeRobux interstitial:',e?.description||e?.message||e);
+  }finally{
+   interstitialBusy=false;
+   if(serverReady&&isMiniAppActive()&&isInterstitialPageEligible())startInterstitialLoop();
+  }
+ },60000);
+}
+function onMiniAppInactive(){
+ miniAppActive=false;
+ stopInterstitialLoop();
+ stopTapHold?.();
+ if(rewardAdBusy&&rewardController){try{rewardController.destroy?.();}catch{}}
+}
 function onMiniAppActive(){miniAppActive=true;if(isMiniAppActive()&&isInterstitialPageEligible())startInterstitialLoop();}
 document.addEventListener('visibilitychange',()=>{
  if(document.visibilityState==='visible'){if(!tg||tg.isActive!==false)onMiniAppActive();}
