@@ -109,6 +109,14 @@ function render(){
  if($('spinAd')){$('spinAd').disabled=!!(serverProfile.last_spin_ad_at&&Date.now()-new Date(serverProfile.last_spin_ad_at).getTime()<86400000);$('spinAd').textContent=$('spinAd').disabled?'Qo‘shimcha spin taymerda':'Reklama ko‘rib qo‘shimcha spin';}
  if($('spin')&&!serverBusy&&spinCredits>0){$('spin').disabled=false;$('spin').textContent='Qo‘shimcha spin ('+spinCredits+')';}
  $('nickname').value=document.activeElement===$('nickname')?$('nickname').value:(name==='player'?'':name);
+ const withdrawForm=$('withdrawForm'),withdrawInfo=$('withdrawInfo');
+ if(withdrawForm&&withdrawInfo){
+  const canWithdraw=Number(state.balance)>=1000;
+  withdrawForm.hidden=!canWithdraw;
+  withdrawInfo.textContent=canWithdraw?'Minimal yechib olish: 1000 Robux. Balansingiz: '+fmt(state.balance)+' Robux.':'Yechib olish tugmasi 1000 Robux yig‘ilgach ochiladi. Hozir: '+fmt(state.balance)+' Robux.';
+  const amount=$('withdrawAmount');if(amount&&!amount.matches(':focus')){amount.max=String(Math.floor(Number(state.balance)||0));amount.value=String(Math.min(Math.max(1000,Number(amount.value)||1000),Math.floor(Number(state.balance)||0)));}
+ }
+
  $('recharge').disabled=energy===MAX_ENERGY;
 }
 function save(){persist();render();}
@@ -263,6 +271,32 @@ async function copyReferralLink(){
 }
 $('copy').addEventListener('click',copyReferralLink);
 document.querySelectorAll('[data-task]').forEach(button=>button.addEventListener('click',()=>{const type=button.dataset.task;const amount=type==='reward-ad'?REWARDS.ad:type==='channel'?REWARDS.channel:REWARDS.chat;toast('Mukofot: +'+amount+' Robux.');}));
+function renderWithdrawals(rows){
+ const host=$('withdrawHistory');if(!host)return;host.replaceChildren();
+ if(!rows?.length){const p=document.createElement('small');p.textContent='Hozircha yechib olish so‘rovi yo‘q.';host.append(p);return;}
+ for(const item of rows){
+  const line=document.createElement('div');line.className='withdraw-history-row';
+  const left=document.createElement('span');left.textContent=Number(item.amount).toLocaleString('uz-UZ')+' Robux · '+item.roblox_username;
+  const right=document.createElement('b');right.textContent=item.status==='paid'?'Yuborildi':item.status==='rejected'?'Rad etildi':'Kutilmoqda';
+  line.append(left,right);host.append(line);
+ }
+}
+$('withdrawButton')?.addEventListener('click',async()=>{
+ const button=$('withdrawButton');if(button.disabled)return;
+ const username=$('robloxUsername').value.trim();
+ const amount=Math.floor(Number($('withdrawAmount').value)||0);
+ if(!/^[A-Za-z0-9_]{3,20}$/.test(username))return toast('Roblox username 3–20 belgi: harf, raqam yoki _ bo‘lsin.');
+ if(amount<1000)return toast('Minimal yechib olish miqdori 1000 Robux.');
+ if(amount>Number(state.balance))return toast('Balansingiz yetarli emas.');
+ button.disabled=true;button.textContent='So‘rov yuborilmoqda...';
+ try{
+  await ensureServerReady();
+  const result=await api('withdraw_request',{roblox_username:username,amount});
+  applyServerProfile(result.profile);renderWithdrawals(result.withdrawals||[]);render();persist();
+  toast('So‘rov qabul qilindi. Robux 1 hafta ichida yuboriladi.');
+ }catch(e){toast(e.message||'So‘rov yuborilmadi.');}
+ finally{button.disabled=false;button.textContent='Robux olish';}
+});
 $('save').addEventListener('click',()=>{const name=$('nickname').value.trim().replace(/[^a-zA-Z0-9_]/g,'').slice(0,18);if(name.length<2)return toast('Nickname kamida 2 ta belgi bo‘lsin');state.name=name;save();toast('Profil saqlandi');});
 render();
 $('adminPanelButton')?.addEventListener('click',()=>{window.location.href='./admin.html';});
@@ -288,6 +322,7 @@ async function ensureServerReady(){
   render();persist();
   await renderRequiredChannels();
   renderTasks(d.tasks||[],d.claims||[]);
+  renderWithdrawals(d.withdrawals||[]);
   return true;
  })();
  try{return await bootstrapPromise;}
