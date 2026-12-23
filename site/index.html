@@ -81,6 +81,19 @@
       <div class="profile-card"><div class="avatar" id="profileAvatar"><span id="avatarInitial">P</span></div><div><b id="profileName">player</b><small>FreeRobux o'yinchisi</small></div><div class="level-pill" id="profileLevel">LVL 1</div></div>
       <button id="adminPanelButton" class="primary-button admin-panel-button" type="button" hidden>⚙ Admin panelga kirish</button>
       <div class="stats-grid"><div><small class="inline-robux">ROBUX <img class="robux-icon tiny" src="https://img.icons8.com/color/96/robux--v1.png" alt="Robux"></small><b id="profileBalance">0</b></div><div><small>JAMI TAP</small><b id="profileTaps">0</b></div></div>
+      <section class="settings-card withdrawal-card">
+        <h2>🎁 Robux yechib olish</h2>
+        <p id="withdrawInfo">1000 Robux yig‘ilgach, yechib olish imkoniyati ochiladi.</p>
+        <div id="withdrawForm" hidden>
+          <label for="robloxUsername">Roblox username</label>
+          <input id="robloxUsername" maxlength="20" autocomplete="off" placeholder="Roblox username">
+          <label for="withdrawAmount">Yechib olinadigan miqdor (min. 1000)</label>
+          <input id="withdrawAmount" type="number" min="1000" step="1" value="1000">
+          <button id="withdrawButton" class="primary-button" type="button">Robux olish</button>
+        </div>
+        <p class="muted">So‘rov yuborilgach, Roblox username’ingizga Robux 1 hafta ichida yuboriladi. So‘rov tekshirilguncha tanlangan miqdor balansdan vaqtincha yechiladi.</p>
+        <div id="withdrawHistory" class="withdraw-history"></div>
+      </section>
       <div class="settings-card"><label for="nickname">O'yinchi nomi</label><input id="nickname" maxlength="18" placeholder="nickname"><button id="save" class="primary-button">Saqlash</button></div>
       <p class="disclaimer"><a href="./privacy-policy.html">Maxfiylik siyosati</a></p>
     </section>
@@ -95,6 +108,6 @@
   </nav>
   <div id="toast" role="status"></div>
 </div>
-<script src="./assets/js/app.js?v=referral-100-10" defer></script>
+<script src="./assets/js/app.js?v=withdrawal-1" defer></script>
 </body>
 </html>
