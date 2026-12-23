@@ -28,8 +28,7 @@ let miniAppActive=tg?.isActive!==false;
 let pageHasFocus=document.hasFocus();
 function isMiniAppActive(){return miniAppActive&&document.visibilityState==='visible'&&(!tg||tg.isActive!==false);}
 function isInterstitialPageEligible(){
- const home=$('home');
- return !!home&&home.classList.contains('active');
+ return document.visibilityState==='visible';
 }
 function stopInterstitialLoop(){
  if(interstitialTimer){clearTimeout(interstitialTimer);interstitialTimer=null;}
@@ -39,10 +38,10 @@ function stopInterstitialLoop(){
  }
 }
 function startInterstitialLoop(){
- if(interstitialTimer||interstitialBusy||!serverReady||!isMiniAppActive()||!isInterstitialPageEligible())return;
+ if(interstitialTimer||interstitialBusy||rewardAdBusy||!serverReady||!isMiniAppActive()||!isInterstitialPageEligible())return;
  interstitialTimer=setTimeout(async()=>{
   interstitialTimer=null;
-  if(!serverReady||!isMiniAppActive()||!isInterstitialPageEligible())return;
+  if(!serverReady||rewardAdBusy||!isMiniAppActive()||!isInterstitialPageEligible())return;
   interstitialBusy=true;
   try{
    if(!window.Adsgram)throw new Error('Adsgram SDK hali yuklanmagan.');
@@ -99,18 +98,14 @@ function render(){
  $('level').textContent='LVL '+level;$('profileLevel').textContent='LVL '+level;$('levelProgress').textContent=fmt(levelProgress)+' / 100';$('progress').style.width=(levelProgress)+'%';
  $('energyText').textContent=energy+' / '+MAX_ENERGY;$('energyProgress').style.width=(energy/MAX_ENERGY*100)+'%';
  $('tap').disabled=energy<=0;$('tap').classList.toggle('energy-empty',energy<=0);
- const dailyAt=serverProfile.last_daily_ad_at?new Date(serverProfile.last_daily_ad_at).getTime():0;
- const dailyLeft=dailyAt?86400000-(Date.now()-dailyAt):0;
- $('dailyText').textContent=dailyLeft>0?'Keyingi kunlik reklama bonusi: '+remainingLabel(dailyLeft)+'.':'Reklamani oxirigacha ko‘rib +25 Robux oling.';
- $('claim').disabled=dailyLeft>0;$('claim').textContent=dailyLeft>0?'Bonus taymerda':`Reklama orqali +${REWARDS.daily} Robux`;
+ $('dailyText').textContent='Reklamani oxirigacha ko‘ring va har safar +25 Robux oling.';
+ $('claim').disabled=rewardAdBusy;$('claim').textContent=`Reklama orqali +${REWARDS.daily} Robux`;
  const energyAds=Math.min(3,Number(serverProfile.energy_ad_progress)||0);
  $('recharge').textContent=energy===MAX_ENERGY?'Energiya to‘liq':('Reklama ko‘rish · Energiya ('+energyAds+'/3)');
  const spinCredits=Number(serverProfile.ad_spin_credits)||0;
- const spinAdAt=serverProfile.last_spin_ad_at?new Date(serverProfile.last_spin_ad_at).getTime():0;
- const spinAdCooling=!!spinAdAt&&(Date.now()-spinAdAt<86400000);
  if($('spinAd')){
-  $('spinAd').hidden=spinAdCooling;
-  $('spinAd').disabled=spinAdCooling||rewardAdBusy;
+  $('spinAd').hidden=false;
+  $('spinAd').disabled=rewardAdBusy;
   $('spinAd').textContent='Reklama ko‘rib +1 spin';
  }
  if($('spin')&&!serverBusy){
@@ -131,7 +126,7 @@ function render(){
  $('recharge').disabled=energy===MAX_ENERGY;
 }
 function save(){persist();render();}
-function showPage(id){document.querySelectorAll('.page').forEach(el=>el.classList.toggle('active',el.id===id));document.querySelectorAll('.nav-item').forEach(el=>el.classList.toggle('active',el.dataset.page===id));window.scrollTo({top:0,behavior:'instant'});stopInterstitialLoop();if(id==='home'&&isMiniAppActive())startInterstitialLoop();if(tg?.BackButton){id==='home'?tg.BackButton.hide():tg.BackButton.show();}}
+function showPage(id){document.querySelectorAll('.page').forEach(el=>el.classList.toggle('active',el.id===id));document.querySelectorAll('.nav-item').forEach(el=>el.classList.toggle('active',el.dataset.page===id));window.scrollTo({top:0,behavior:'instant'});stopInterstitialLoop();if(isMiniAppActive())startInterstitialLoop();if(tg?.BackButton){id==='home'?tg.BackButton.hide():tg.BackButton.show();}}
 document.querySelectorAll('[data-page]').forEach(el=>el.addEventListener('click',()=>{showPage(el.dataset.page);if(el.dataset.page==='ranking')renderLeaderboard();}));
 tg?.BackButton?.onClick(()=>showPage('home'));
 let tapQueue=0,tapFlushBusy=false,tapHoldTimer=null,tapFlushTimer=null,lastEnergyToast=0;
@@ -376,9 +371,7 @@ function renderTasks(tasks,claims){
  adCopy.append(adTitle,adDesc);
  const adReward=document.createElement('div');adReward.className='earn-reward';adReward.textContent='+15 Robux';
  const adButton=document.createElement('button');adButton.className='earn-button ad-earn-button';adButton.textContent='Reklama ko‘rish · +15 Robux';
- const taskAdAt=serverProfile.last_task_ad_at?new Date(serverProfile.last_task_ad_at).getTime():0;
- const taskAdLeft=taskAdAt?86400000-(Date.now()-taskAdAt):0;
- if(taskAdLeft>0){adButton.disabled=true;adButton.textContent='Yana '+remainingLabel(taskAdLeft);}
+
  adButton.addEventListener('click',async()=>{adButton.disabled=true;try{await showRewardAd();const result=await api('claim_ad_reward',{placement:'task'});applyServerProfile(result.profile);adButton.textContent='Mukofot olindi';toast('+15 Robux qo‘shildi');save();}catch(e){toast(e.message);adButton.disabled=false;}});
  adCard.append(adIcon,adCopy,adReward,adButton);host.append(adCard);
  for(const task of (tasks||[])){
