@@ -26,7 +26,7 @@ function getRewardController(){if(!window.Adsgram)throw new Error('Adsgram yukla
 async function showRewardAd(){if(!isMiniAppActive())throw new Error('Reklama faqat Mini App ochiq bo‘lganda ishlaydi.');if(rewardAdBusy)throw new Error('Reklama hozir ko‘rsatilmoqda.');rewardAdBusy=true;try{if(!isMiniAppActive())throw new Error('Mini App faol emas.');const result=await getRewardController().show();if(!isMiniAppActive())throw new Error('Mini App yopildi. Reklama mukofoti tasdiqlanmadi.');if(result?.error||result?.done===false)throw new Error('Reklama oxirigacha ko‘rilmadi. Mukofot berilmadi.');return true;}finally{rewardAdBusy=false;if(serverReady&&isMiniAppActive())startInterstitialLoop();}}
 let miniAppActive=tg?.isActive!==false;
 let pageHasFocus=document.hasFocus();
-function isMiniAppActive(){return miniAppActive&&pageHasFocus&&document.visibilityState==='visible'&&(!tg||tg.isActive!==false);}
+function isMiniAppActive(){return miniAppActive&&document.visibilityState==='visible'&&(!tg||tg.isActive!==false);}
 function isInterstitialPageEligible(){
  const home=$('home');
  return !!home&&home.classList.contains('active');
