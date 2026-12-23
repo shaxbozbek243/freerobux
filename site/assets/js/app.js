@@ -17,6 +17,7 @@ const tg=window.Telegram?.WebApp;
 const tgUser=tg?.initDataUnsafe?.user||null;
 const API='https://wcjysvlogqkhvhmeeoly.supabase.co/functions/v1/freerobux-api';
 let serverReady=false,serverBusy=false,serverProfile={},rewardAdBusy=false;
+let bootstrapPromise=null;
 let rewardController=null;
 const INTERSTITIAL_BLOCK_ID='int-67278';
 let interstitialTimer=null,interstitialBusy=false,interstitialController=null;
@@ -180,10 +181,11 @@ window.addEventListener('pointercancel',stopTapHold,true);
 window.addEventListener('blur',stopTapHold);
 $('tap').addEventListener('contextmenu',event=>event.preventDefault());
 $('recharge').addEventListener('click',async()=>{
- if(!serverReady||serverBusy||rewardAdBusy)return toast('Avval ilova yuklanishini kuting.');
+ if(serverBusy||rewardAdBusy)return toast('Boshqa amal tugashini kuting.');
  if(Number(state.energy)>=MAX_ENERGY)return toast('Energiya allaqachon to‘liq.');
  const button=$('recharge');button.disabled=true;
  try{
+  await ensureServerReady();
   const adsNeeded=Math.max(1,3-(Number(serverProfile.energy_ad_progress)||0));
   for(let i=0;i<adsNeeded;i++){
    await showRewardAd();
@@ -196,16 +198,16 @@ $('recharge').addEventListener('click',async()=>{
  finally{button.disabled=Number(state.energy)>=MAX_ENERGY;render();}
 });
 $('claim').addEventListener('click',async()=>{
- if(!serverReady||serverBusy||rewardAdBusy)return toast('Ilova tayyor bo‘lishini kuting.');
- const button=$('claim');button.disabled=true;button.textContent='Reklama yuklanmoqda...';
- try{await showRewardAd();const result=await api('claim_ad_reward',{placement:'daily'});applyServerProfile(result.profile);render();toast('+'+result.reward+' Robux qo‘shildi!');}
- catch(e){toast(e.message);render();}
+ if(serverBusy||rewardAdBusy)return toast('Boshqa amal tugashini kuting.');
+ const button=$('claim');button.disabled=true;button.textContent='Ilova ulanmoqda...';
+ try{await ensureServerReady();button.textContent='Reklama yuklanmoqda...';await showRewardAd();const result=await api('claim_ad_reward',{placement:'daily'});applyServerProfile(result.profile);render();toast('+'+result.reward+' Robux qo‘shildi!');}
+ catch(e){toast(e.message||'Reklamani ishga tushirib bo‘lmadi.');render();}
 });
 $('spinAd')?.addEventListener('click',async()=>{
- if(!serverReady||serverBusy||rewardAdBusy)return toast('Ilova tayyor bo‘lishini kuting.');
- const button=$('spinAd');button.disabled=true;button.textContent='Reklama yuklanmoqda...';
- try{await showRewardAd();const result=await api('claim_ad_reward',{placement:'spin'});applyServerProfile(result.profile);render();toast('Qo‘shimcha spin tayyor!');}
- catch(e){toast(e.message);render();}
+ if(serverBusy||rewardAdBusy)return toast('Boshqa amal tugashini kuting.');
+ const button=$('spinAd');button.disabled=true;button.textContent='Ilova ulanmoqda...';
+ try{await ensureServerReady();button.textContent='Reklama yuklanmoqda...';await showRewardAd();const result=await api('claim_ad_reward',{placement:'spin'});applyServerProfile(result.profile);render();toast('Qo‘shimcha spin tayyor!');}
+ catch(e){toast(e.message||'Reklamani ishga tushirib bo‘lmadi.');render();}
 });
 $('spin')?.addEventListener('click',async()=>{
  if(!serverReady)return toast('Spin Telegram ilovasida ochilganda ishlaydi.');
@@ -264,8 +266,39 @@ document.querySelectorAll('[data-task]').forEach(button=>button.addEventListener
 $('save').addEventListener('click',()=>{const name=$('nickname').value.trim().replace(/[^a-zA-Z0-9_]/g,'').slice(0,18);if(name.length<2)return toast('Nickname kamida 2 ta belgi bo‘lsin');state.name=name;save();toast('Profil saqlandi');});
 render();
 $('adminPanelButton')?.addEventListener('click',()=>{window.location.href='./admin.html';});
-(async()=>{try{const d=await api('bootstrap');serverReady=true;startInterstitialLoop();const p=d.profile||{};applyServerProfile(p);if(p.referral_code){referralUrl='https://t.me/BEPULrbx_bot/bepulrobux?startapp=ref_'+encodeURIComponent(p.referral_code);$('copy').disabled=false;}if(Number(tgUser?.id)===8709569916&&d.isAdmin===true){const adminButton=$('adminPanelButton');if(adminButton)adminButton.hidden=false;}if(p.first_name&&!saved.name)state.name=p.first_name;render();persist();await renderRequiredChannels();renderTasks(d.tasks||[],d.claims||[]);}catch(e){console.warn('FreeRobux API:',e.message);if(e.payload?.blocked&&Array.isArray(e.payload.missing))showMembershipGate(e.payload.missing);else toast(e.message);}})();
+async function ensureServerReady(){
+ if(serverReady)return true;
+ if(bootstrapPromise)return bootstrapPromise;
+ bootstrapPromise=(async()=>{
+  const d=await api('bootstrap');
+  if(!d?.ok)throw new Error(d?.error||'Server hali tayyor emas.');
+  serverReady=true;
+  startInterstitialLoop();
+  const p=d.profile||{};
+  applyServerProfile(p);
+  if(p.referral_code){
+   referralUrl='https://t.me/BEPULrbx_bot/bepulrobux?startapp=ref_'+encodeURIComponent(p.referral_code);
+   $('copy').disabled=false;
+  }
+  if(Number(tgUser?.id)===8709569916&&d.isAdmin===true){
+   const adminButton=$('adminPanelButton');
+   if(adminButton)adminButton.hidden=false;
+  }
+  if(p.first_name&&!saved.name)state.name=p.first_name;
+  render();persist();
+  await renderRequiredChannels();
+  renderTasks(d.tasks||[],d.claims||[]);
+  return true;
+ })();
+ try{return await bootstrapPromise;}
+ catch(e){
+  if(e.payload?.blocked&&Array.isArray(e.payload.missing))showMembershipGate(e.payload.missing);
+  throw e;
+ }finally{bootstrapPromise=null;}
+}
+(async()=>{try{await ensureServerReady();}catch(e){console.warn('FreeRobux API:',e.message);if(!e.payload?.blocked)toast(e.message||'Serverga ulanib bo‘lmadi. Qayta urinib ko‘ring.');}})();
 function showMembershipGate(missing){
+ if($('frMembershipGate'))return;
  const gate=document.createElement('div');gate.id='frMembershipGate';
  gate.style.cssText='position:fixed;inset:0;z-index:99999;background:#10110d;color:#fff;display:flex;align-items:center;justify-content:center;padding:22px;font-family:inherit;';
  const panel=document.createElement('div');panel.style.cssText='width:min(100%,420px);background:#1b2119;border:1px solid #b88b2e;border-radius:22px;padding:22px;text-align:center;';
