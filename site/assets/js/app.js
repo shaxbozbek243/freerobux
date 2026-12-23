@@ -114,9 +114,10 @@ function render(){
   $('spinAd').textContent='Reklama ko‘rib +1 spin';
  }
  if($('spin')&&!serverBusy){
+  const canFreeSpin=serverProfile.daily_spin_available!==false;
+  $('spin').hidden=!canFreeSpin&&spinCredits<=0;
   if(spinCredits>0){$('spin').disabled=false;$('spin').textContent='Qo‘shimcha spin ('+spinCredits+')';}
-  else if(serverProfile.daily_spin_available===false){$('spin').disabled=true;$('spin').textContent='Bugungi bepul spin ishlatildi';}
-  else{$('spin').disabled=false;$('spin').textContent='🎡 Spin aylantirish';}
+  else{$('spin').disabled=!canFreeSpin;$('spin').textContent='🎡 Spin aylantirish';}
  }
  $('nickname').value=document.activeElement===$('nickname')?$('nickname').value:(name==='player'?'':name);
  const withdrawForm=$('withdrawForm'),withdrawInfo=$('withdrawInfo');
