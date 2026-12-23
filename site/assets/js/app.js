@@ -103,11 +103,21 @@ function render(){
  const dailyLeft=dailyAt?86400000-(Date.now()-dailyAt):0;
  $('dailyText').textContent=dailyLeft>0?'Keyingi kunlik reklama bonusi: '+remainingLabel(dailyLeft)+'.':'Reklamani oxirigacha ko‘rib +25 Robux oling.';
  $('claim').disabled=dailyLeft>0;$('claim').textContent=dailyLeft>0?'Bonus taymerda':`Reklama orqali +${REWARDS.daily} Robux`;
- const energyAds=Number(serverProfile.energy_ad_progress)||0;
- $('recharge').textContent='3 ta reklama · energiyani tiklash ('+energyAds+'/3)';
+ const energyAds=Math.min(3,Number(serverProfile.energy_ad_progress)||0);
+ $('recharge').textContent=energy===MAX_ENERGY?'Energiya to‘liq':('Reklama ko‘rish · Energiya ('+energyAds+'/3)');
  const spinCredits=Number(serverProfile.ad_spin_credits)||0;
- if($('spinAd')){$('spinAd').disabled=!!(serverProfile.last_spin_ad_at&&Date.now()-new Date(serverProfile.last_spin_ad_at).getTime()<86400000);$('spinAd').textContent=$('spinAd').disabled?'Qo‘shimcha spin taymerda':'Reklama ko‘rib qo‘shimcha spin';}
- if($('spin')&&!serverBusy&&spinCredits>0){$('spin').disabled=false;$('spin').textContent='Qo‘shimcha spin ('+spinCredits+')';}
+ const spinAdAt=serverProfile.last_spin_ad_at?new Date(serverProfile.last_spin_ad_at).getTime():0;
+ const spinAdCooling=!!spinAdAt&&(Date.now()-spinAdAt<86400000);
+ if($('spinAd')){
+  $('spinAd').hidden=spinAdCooling;
+  $('spinAd').disabled=spinAdCooling||rewardAdBusy;
+  $('spinAd').textContent='Reklama ko‘rib +1 spin';
+ }
+ if($('spin')&&!serverBusy){
+  if(spinCredits>0){$('spin').disabled=false;$('spin').textContent='Qo‘shimcha spin ('+spinCredits+')';}
+  else if(serverProfile.daily_spin_available===false){$('spin').disabled=true;$('spin').textContent='Bugungi bepul spin ishlatildi';}
+  else{$('spin').disabled=false;$('spin').textContent='🎡 Spin aylantirish';}
+ }
  $('nickname').value=document.activeElement===$('nickname')?$('nickname').value:(name==='player'?'':name);
  const withdrawForm=$('withdrawForm'),withdrawInfo=$('withdrawInfo');
  if(withdrawForm&&withdrawInfo){
@@ -194,16 +204,18 @@ $('recharge').addEventListener('click',async()=>{
  const button=$('recharge');button.disabled=true;
  try{
   await ensureServerReady();
-  const adsNeeded=Math.max(1,3-(Number(serverProfile.energy_ad_progress)||0));
-  for(let i=0;i<adsNeeded;i++){
-   await showRewardAd();
-   const result=await api('claim_ad_reward',{placement:'energy'});
-   applyServerProfile(result.profile);render();
-   if(result.restored){toast('Energiya 1000 ga tiklandi!');break;}
-   toast('Reklama '+result.completed_ads+'/3 tasdiqlandi.');
+  await showRewardAd();
+  const result=await api('claim_ad_reward',{placement:'energy'});
+  if(!result?.ok||!result.profile)throw new Error(result?.error||'Energiya reklamasi tasdiqlanmadi.');
+  applyServerProfile(result.profile);
+  render();
+  if(result.restored||Number(result.profile.energy)>=MAX_ENERGY){
+   toast('3/3 reklama bajarildi. Energiya 1000 ga to‘ldi!');
+  }else{
+   toast('Energiya reklamasi: '+result.completed_ads+'/3. Yana '+(3-result.completed_ads)+' ta kerak.');
   }
- }catch(e){toast(e.message);}
- finally{button.disabled=Number(state.energy)>=MAX_ENERGY;render();}
+ }catch(e){toast(e.message||'Reklama ishlamadi.');}
+ finally{render();}
 });
 $('claim').addEventListener('click',async()=>{
  if(serverBusy||rewardAdBusy)return toast('Boshqa amal tugashini kuting.');
@@ -213,9 +225,15 @@ $('claim').addEventListener('click',async()=>{
 });
 $('spinAd')?.addEventListener('click',async()=>{
  if(serverBusy||rewardAdBusy)return toast('Boshqa amal tugashini kuting.');
- const button=$('spinAd');button.disabled=true;button.textContent='Ilova ulanmoqda...';
- try{await ensureServerReady();button.textContent='Reklama yuklanmoqda...';await showRewardAd();const result=await api('claim_ad_reward',{placement:'spin'});applyServerProfile(result.profile);render();toast('Qo‘shimcha spin tayyor!');}
- catch(e){toast(e.message||'Reklamani ishga tushirib bo‘lmadi.');render();}
+ const button=$('spinAd');button.disabled=true;button.textContent='Reklama yuklanmoqda...';
+ try{
+  await ensureServerReady();
+  await showRewardAd();
+  const result=await api('claim_ad_reward',{placement:'spin'});
+  if(!result?.ok||!result.profile)throw new Error(result?.error||'Spin mukofoti tasdiqlanmadi.');
+  applyServerProfile(result.profile);render();
+  toast('+1 spin qo‘shildi!');
+ }catch(e){toast(e.message||'Reklamani ishga tushirib bo‘lmadi.');render();}
 });
 $('spin')?.addEventListener('click',async()=>{
  if(!serverReady)return toast('Spin Telegram ilovasida ochilganda ishlaydi.');
@@ -246,6 +264,7 @@ $('spin')?.addEventListener('click',async()=>{
   await new Promise(resolve=>setTimeout(resolve,10200));
   if(d.profile){applyServerProfile(d.profile);}
   else state.balance=Math.round((state.balance+reward)*100)/100;
+  if(!d.adSpin)serverProfile.daily_spin_available=false;
   $('spinResult').textContent='+'+reward+' Robux';
   $('spinText').textContent='Tabriklaymiz! +'+reward+' Robux yutdingiz. Keyingi bepul spin 24 soatdan keyin.';
   const credits=Number(serverProfile.ad_spin_credits)||0;
