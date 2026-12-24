@@ -138,7 +138,7 @@ function render(){
 }
 function save(){persist();render();}
 function showPage(id){document.querySelectorAll('.page').forEach(el=>el.classList.toggle('active',el.id===id));document.querySelectorAll('.nav-item').forEach(el=>el.classList.toggle('active',el.dataset.page===id));window.scrollTo({top:0,behavior:'instant'});stopInterstitialLoop();if(isMiniAppActive())startInterstitialLoop();if(tg?.BackButton){id==='home'?tg.BackButton.hide():tg.BackButton.show();}}
-document.querySelectorAll('[data-page]').forEach(el=>el.addEventListener('click',()=>{showPage(el.dataset.page);if(el.dataset.page==='ranking')renderLeaderboard();}));
+document.querySelectorAll('[data-page]').forEach(el=>el.addEventListener('click',()=>{showPage(el.dataset.page);if(el.dataset.page==='wallet')renderLeaderboard();}));
 tg?.BackButton?.onClick(()=>showPage('home'));
 let tapQueue=0,tapFlushBusy=false,tapHoldTimer=null,tapFlushTimer=null,lastEnergyToast=0;
 function animateTap(){
