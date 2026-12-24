@@ -373,7 +373,7 @@ function showMembershipGate(missing){
 }
 function renderTasks(tasks,claims){
  const host=$('dynamicTaskList');if(!host)return;host.replaceChildren();
- const claimed=new Set((claims||[]).filter(x=>x.status!=='rejected').map(x=>String(x.task_id)));
+ const claimStatuses=new Map((claims||[]).map(x=>[String(x.task_id),x.status]));
  const adCard=document.createElement('article');adCard.className='earn-task';
  const adIcon=document.createElement('div');adIcon.className='earn-icon';adIcon.textContent='▶';
  const adCopy=document.createElement('div');adCopy.className='earn-copy';
@@ -394,8 +394,10 @@ function renderTasks(tasks,claims){
   copy.append(title,desc);
   const reward=document.createElement('div');reward.className='earn-reward';reward.textContent='+'+(Number(task.reward)||0)+' Robux';
   card.append(icon,copy,reward);
-  if(claimed.has(String(task.id))){
+  if(claimStatuses.get(String(task.id))==='completed'){
    const done=document.createElement('button');done.className='earn-button';done.textContent='Mukofot olingan';done.disabled=true;card.append(done);
+  }else if(claimStatuses.get(String(task.id))==='pending'){
+   const pending=document.createElement('button');pending.className='earn-button';pending.textContent='Admin tekshiruvida';pending.disabled=true;card.append(pending);
   }else if(type==='channel'||type==='chat'){
    const go=document.createElement('button');go.className='earn-button';go.textContent=type==='channel'?'➜ O‘tish':'➜ Chatga kirish';
    go.addEventListener('click',()=>{if(task.target_url){if(tg?.openTelegramLink)tg.openTelegramLink(task.target_url);else window.open(task.target_url,'_blank');}});
