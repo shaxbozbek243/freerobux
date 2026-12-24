@@ -644,3 +644,5 @@ button,.action-button,.primary-button,.earn-button,.spin-button,.spin-ad-button{
 .leaderboard-empty{text-align:center;color:var(--muted);font-size:11px;padding:20px 8px}
 
 .withdrawal-card{margin-top:14px}.withdrawal-card h2{margin:0 0 8px;font-size:16px}.withdrawal-card p{font-size:12px;line-height:1.5;color:#aab5a5}.withdrawal-card label{display:block;margin:10px 0 5px;font-size:12px;color:#d9dfd4}.withdrawal-card input{width:100%;box-sizing:border-box;padding:12px;border-radius:11px;border:1px solid #3a4636;background:#0d120c;color:#fff;margin-bottom:8px}.withdraw-history{display:grid;gap:7px;margin-top:10px}.withdraw-history-row{display:flex;justify-content:space-between;gap:8px;padding:10px;border-radius:10px;background:#1c241b;font-size:11px}.withdraw-history-row b{color:#ffe58a;white-space:nowrap}#withdrawForm[hidden]{display:none}
+
+.leaderboard-player-info{display:flex;flex-direction:column;min-width:0;gap:3px}.leaderboard-referrals{font-size:11px;color:var(--muted,#a6ad9e);font-weight:600}
