@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
   <meta name="theme-color" content="#11120f">
   <title>FreeRobux — mini game</title>
-  <link rel="stylesheet" href="./assets/css/style.css?v=leaderboard-200">
+  <link rel="stylesheet" href="./assets/css/style.css?v=ranking-in-profile">
   <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
@@ -48,7 +48,6 @@
         <button data-page="daily"><span class="tile-icon">🎁</span><span><b>Kunlik bonus</b><small>Har kuni sovg'a</small></span><span class="tile-arrow">›</span></button>
         <button data-page="ref"><span class="tile-icon">♧</span><span><b>Do'stlar</b><small>Taklif qilish</small></span><span class="tile-arrow">›</span></button>
         <button data-page="wallet"><span class="tile-icon">▣</span><span><b>Profil</b><small>Hisobingiz</small></span><span class="tile-arrow">›</span></button>
-        <button data-page="ranking"><span class="tile-icon">🏆</span><span><b>Reyting</b><small>Eng ko‘p Robux to‘plaganlar</small></span><span class="tile-arrow">›</span></button>
       </div>
       <p class="disclaimer"><a href="./privacy-policy.html">Maxfiylik siyosati</a></p>
     </section>
@@ -58,11 +57,6 @@
       <div id="requiredChannelList" class="task-list"></div><div id="dynamicTaskList" class="task-list"></div>
       <div class="interstitial-note"><span class="pulse-dot"></span><div><b>Interstitsial reklamalar</b><small>O'yin davomida reklama oynalari ham ko'rsatiladi.</small></div></div>
       <p class="fine">Mukofot faqat topshiriq bajarilgani server tomonidan tasdiqlangandan keyin beriladi. Interstitial reklama taxminan har 1 daqiqada ko‘rsatiladi.</p>
-    </section>
-
-    <section class="page subpage" id="ranking">
-      <div class="subhead"><small class="eyebrow">TOP O‘YINCHILAR</small><h1>Reyting <span>🏆</span></h1><p>Eng ko‘p Robux to‘plagan o‘yinchilar.</p></div>
-      <div class="leaderboard-card"><div class="leaderboard-head"><b>TOP 50</b><small>Robux bo‘yicha</small></div><div id="leaderboardList" class="leaderboard-list"><p class="leaderboard-empty">Reyting yuklanmoqda...</p></div></div>
     </section>
 
     <section class="page subpage" id="daily">
@@ -80,6 +74,8 @@
       <div class="profile-card"><div class="avatar" id="profileAvatar"><span id="avatarInitial">P</span></div><div><b id="profileName">player</b><small>FreeRobux o'yinchisi</small></div><div class="level-pill" id="profileLevel">LVL 1</div></div>
       <button id="adminPanelButton" class="primary-button admin-panel-button" type="button" hidden>⚙ Admin panelga kirish</button>
       <div class="stats-grid"><div><small class="inline-robux">ROBUX <img class="robux-icon tiny" src="https://img.icons8.com/color/96/robux--v1.png" alt="Robux"></small><b id="profileBalance">0</b></div><div><small>JAMI TAP</small><b id="profileTaps">0</b></div></div>
+      <div class="section-heading profile-ranking-heading"><h3>🏆 Reyting</h3><small>TOP 50 O‘YINCHI</small></div>
+      <div class="leaderboard-card"><div class="leaderboard-head"><b>TOP 50</b><small>Robux bo‘yicha</small></div><div id="leaderboardList" class="leaderboard-list"><p class="leaderboard-empty">Reyting yuklanmoqda...</p></div></div>
       <section class="settings-card withdrawal-card">
         <h2>🎁 Robux yechib olish</h2>
         <p id="withdrawInfo">1000 Robux yig‘ilgach, yechib olish imkoniyati ochiladi.</p>
@@ -103,11 +99,10 @@
     <button class="nav-item" data-page="tasks"><span>✦</span><small>Vazifa</small></button>
     <button class="nav-item" data-page="daily"><span>🎁</span><small>Bonus</small></button>
     <button class="nav-item" data-page="ref"><span>♧</span><small>Do'stlar</small></button>
-    <button class="nav-item" data-page="ranking"><span>🏆</span><small>Reyting</small></button>
     <button class="nav-item" data-page="wallet"><span>◉</span><small>Profil</small></button>
   </nav>
   <div id="toast" role="status"></div>
 </div>
-<script src="./assets/js/app.js?v=referral-200" defer></script>
+<script src="./assets/js/app.js?v=ranking-in-profile" defer></script>
 </body>
 </html>
