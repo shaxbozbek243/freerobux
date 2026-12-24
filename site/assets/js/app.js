@@ -3,7 +3,7 @@ const KEY='fr_demo_v3',PREVIOUS=['fr_demo_v2','fr_demo_v1'],MAX_ENERGY=1000;
 const $=id=>document.getElementById(id);
 const clampEnergy=value=>Math.max(0,Math.min(MAX_ENERGY,Math.floor(Number(value)||0)));
 const defaults={balance:0,taps:0,energy:MAX_ENERGY,last:'',name:'player'};
-const REWARDS={ad:10,channel:10,chat:10,referral:100,daily:25};
+const REWARDS={ad:10,channel:10,chat:10,referral:200,daily:25};
 let saved={};
 try{saved=JSON.parse(localStorage.getItem(KEY)||'null')||{};if(!Object.keys(saved).length){for(const oldKey of PREVIOUS){const old=JSON.parse(localStorage.getItem(oldKey)||'null');if(old){saved=old;break;}}}}catch{saved={};}
 let state={...defaults,...saved};
