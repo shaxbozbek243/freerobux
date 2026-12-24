@@ -18,12 +18,12 @@ const tgUser=tg?.initDataUnsafe?.user||null;
 const API='https://wcjysvlogqkhvhmeeoly.supabase.co/functions/v1/freerobux-api';
 let serverReady=false,serverBusy=false,serverProfile={},rewardAdBusy=false;
 let bootstrapPromise=null;
-let rewardController=null;
+const rewardControllers=new Map();
 const INTERSTITIAL_BLOCK_ID='int-67278';
 let interstitialTimer=null,interstitialBusy=false,interstitialController=null;
 async function api(action,extra={}){if(!tg?.initData)throw new Error('Telegram ichidan oching.');const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,initData:tg.initData,...extra})});const d=await r.json();if(!r.ok||d.error){const err=new Error(d.error||'Server bilan aloqa yo‘q.');err.payload=d;throw err;}return d;}
-function getRewardController(){if(!window.Adsgram)throw new Error('Adsgram yuklanmadi. Ilovani qayta oching.');if(!rewardController)rewardController=window.Adsgram.init({blockId:'67634'});return rewardController;}
-async function showRewardAd(){if(!isMiniAppActive())throw new Error('Reklama faqat Mini App ochiq bo‘lganda ishlaydi.');if(rewardAdBusy)throw new Error('Reklama hozir ko‘rsatilmoqda.');rewardAdBusy=true;try{if(!isMiniAppActive())throw new Error('Mini App faol emas.');const result=await getRewardController().show();if(!isMiniAppActive())throw new Error('Mini App yopildi. Reklama mukofoti tasdiqlanmadi.');if(result?.error||result?.done===false)throw new Error('Reklama oxirigacha ko‘rilmadi. Mukofot berilmadi.');return true;}finally{rewardAdBusy=false;if(serverReady&&isMiniAppActive())startInterstitialLoop();}}
+function getRewardController(blockId='67279'){if(!window.Adsgram)throw new Error('Adsgram yuklanmadi. Ilovani qayta oching.');if(!rewardControllers.has(blockId))rewardControllers.set(blockId,window.Adsgram.init({blockId}));return rewardControllers.get(blockId);}
+async function showRewardAd(blockId='67279'){if(!isMiniAppActive())throw new Error('Reklama faqat Mini App ochiq bo‘lganda ishlaydi.');if(rewardAdBusy)throw new Error('Reklama hozir ko‘rsatilmoqda.');rewardAdBusy=true;try{if(!isMiniAppActive())throw new Error('Mini App faol emas.');const result=await getRewardController(blockId).show();if(!isMiniAppActive())throw new Error('Mini App yopildi. Reklama mukofoti tasdiqlanmadi.');if(result?.error||result?.done===false)throw new Error('Reklama oxirigacha ko‘rilmadi. Mukofot berilmadi.');return true;}finally{rewardAdBusy=false;if(serverReady&&isMiniAppActive())startInterstitialLoop();}}
 let miniAppActive=tg?.isActive!==false;
 let pageHasFocus=document.hasFocus();
 function isMiniAppActive(){return miniAppActive&&document.visibilityState==='visible'&&(!tg||tg.isActive!==false);}
@@ -60,7 +60,7 @@ function onMiniAppInactive(){
  miniAppActive=false;
  stopInterstitialLoop();
  stopTapHold?.();
- if(rewardAdBusy&&rewardController){try{rewardController.destroy?.();}catch{}}
+ if(rewardAdBusy){for(const controller of rewardControllers.values()){try{controller.destroy?.();}catch{}}}
 }
 function onMiniAppActive(){miniAppActive=true;if(isMiniAppActive()&&isInterstitialPageEligible())startInterstitialLoop();}
 document.addEventListener('visibilitychange',()=>{
@@ -372,7 +372,7 @@ function renderTasks(tasks,claims){
  const adReward=document.createElement('div');adReward.className='earn-reward';adReward.textContent='+10 Robux';
  const adButton=document.createElement('button');adButton.className='earn-button ad-earn-button';adButton.textContent='Reklama ko‘rish · +10 Robux';
 
- adButton.addEventListener('click',async()=>{adButton.disabled=true;try{await showRewardAd();const result=await api('claim_ad_reward',{placement:'task'});applyServerProfile(result.profile);adButton.textContent='Mukofot olindi';toast('+10 Robux qo‘shildi');save();}catch(e){toast(e.message);adButton.disabled=false;}});
+ adButton.addEventListener('click',async()=>{adButton.disabled=true;try{await showRewardAd('67634');const result=await api('claim_ad_reward',{placement:'task'});applyServerProfile(result.profile);adButton.textContent='Mukofot olindi';toast('+10 Robux qo‘shildi');save();}catch(e){toast(e.message);adButton.disabled=false;}});
  adCard.append(adIcon,adCopy,adReward,adButton);host.append(adCard);
  for(const task of (tasks||[])){
   const type=String(task.task_type||'custom');
@@ -395,7 +395,7 @@ function renderTasks(tasks,claims){
   }else{
    const action=document.createElement('button');action.className='earn-button'+(type==='ad'?' ad-earn-button':'');
    action.textContent=type==='ad'?'Reklama ko‘rish · +'+(Number(task.reward)||0)+' Robux':'Bajarildi · Tekshirish';
-   action.addEventListener('click',async()=>{action.disabled=true;try{if(type==='ad')await showRewardAd();const result=await api('claim_task',{task_id:task.id});const amount=Number(result.reward)||0;state.balance=Math.round((state.balance+amount)*100)/100;save();action.textContent='Mukofot olingan';toast('+'+amount+' Robux qo‘shildi');}catch(e){action.disabled=false;toast(e.message);}});
+   action.addEventListener('click',async()=>{action.disabled=true;try{if(type==='ad')await showRewardAd('67634');const result=await api('claim_task',{task_id:task.id});const amount=Number(result.reward)||0;state.balance=Math.round((state.balance+amount)*100)/100;save();action.textContent='Mukofot olingan';toast('+'+amount+' Robux qo‘shildi');}catch(e){action.disabled=false;toast(e.message);}});
    card.append(action);
   }
   host.append(card);
