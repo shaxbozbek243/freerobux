@@ -22,6 +22,17 @@ const rewardControllers=new Map();
 const INTERSTITIAL_BLOCK_ID='int-67278';
 let interstitialTimer=null,interstitialBusy=false,interstitialController=null;
 async function api(action,extra={}){if(!tg?.initData)throw new Error('Telegram ichidan oching.');const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,initData:tg.initData,...extra})});const d=await r.json();if(!r.ok||d.error){const err=new Error(d.error||'Server bilan aloqa yo‘q.');err.payload=d;throw err;}return d;}
+function createAdsgramTask(onReward,rewardText='+10 Robux'){
+ const task=document.createElement('adsgram-task');task.setAttribute('data-block-id','task-67634');task.className='adsgram-task-widget';
+ const reward=document.createElement('p');reward.slot='reward';reward.textContent=rewardText;
+ const button=document.createElement('button');button.slot='button';button.className='earn-button';button.textContent='Reklama ko‘rish · '+rewardText;
+ const claim=document.createElement('button');claim.slot='claim';claim.className='earn-button';claim.textContent='Mukofotni olish';
+ const done=document.createElement('button');done.slot='done';done.className='earn-button';done.textContent='Mukofot olindi';done.disabled=true;
+ task.append(reward,button,claim,done);let handled=false;
+ task.addEventListener('reward',async()=>{if(handled)return;handled=true;claim.textContent='Tekshirilmoqda…';claim.disabled=true;try{await onReward();done.textContent='Mukofot olindi';}catch(e){handled=false;claim.disabled=false;claim.textContent='Qayta urinish';toast(e.message||'Mukofotni olishda xatolik.');}});
+ for(const eventName of ['onError','onBannerNotFound','onTooLongSession'])task.addEventListener(eventName,()=>toast(eventName==='onBannerNotFound'?'Hozir reklama mavjud emas. Keyinroq urinib ko‘ring.':eventName==='onTooLongSession'?'Reklama sessiyasi tugadi. Ilovani qayta oching.':'Reklama yuklanmadi. Internetni tekshirib, qayta urinib ko‘ring.'));
+ return task;
+}
 function getRewardController(blockId='67279'){if(!window.Adsgram)throw new Error('Adsgram yuklanmadi. Ilovani qayta oching.');if(!rewardControllers.has(blockId))rewardControllers.set(blockId,window.Adsgram.init({blockId}));return rewardControllers.get(blockId);}
 async function showRewardAd(blockId='67279'){if(!isMiniAppActive())throw new Error('Reklama faqat Mini App ochiq bo‘lganda ishlaydi.');if(rewardAdBusy)throw new Error('Reklama hozir ko‘rsatilmoqda.');rewardAdBusy=true;try{if(!isMiniAppActive())throw new Error('Mini App faol emas.');const result=await getRewardController(blockId).show();if(!isMiniAppActive())throw new Error('Mini App yopildi. Reklama mukofoti tasdiqlanmadi.');if(result?.error||result?.done===false)throw new Error('Reklama oxirigacha ko‘rilmadi. Mukofot berilmadi.');return true;}finally{rewardAdBusy=false;if(serverReady&&isMiniAppActive())startInterstitialLoop();}}
 let miniAppActive=tg?.isActive!==false;
@@ -329,7 +340,7 @@ async function ensureServerReady(){
    referralUrl='https://t.me/BEPULrbx_bot/bepulrobux?startapp=ref_'+encodeURIComponent(p.referral_code);
    $('copy').disabled=false;
   }
-  if(Number(tgUser?.id)===8709569916&&d.isAdmin===true){
+  if(d.isAdmin===true){
    const adminButton=$('adminPanelButton');
    if(adminButton)adminButton.hidden=false;
   }
@@ -370,11 +381,9 @@ function renderTasks(tasks,claims){
  const adDesc=document.createElement('small');adDesc.textContent='Videoni oxirigacha ko‘ring va mukofot oling.';
  adCopy.append(adTitle,adDesc);
  const adReward=document.createElement('div');adReward.className='earn-reward';adReward.textContent='+10 Robux';
- const adButton=document.createElement('button');adButton.className='earn-button ad-earn-button';adButton.textContent='Reklama ko‘rish · +10 Robux';
-
- adButton.addEventListener('click',async()=>{adButton.disabled=true;try{await showRewardAd('67634');const result=await api('claim_ad_reward',{placement:'task'});applyServerProfile(result.profile);adButton.textContent='Mukofot olindi';toast('+10 Robux qo‘shildi');save();}catch(e){toast(e.message);adButton.disabled=false;}});
- adCard.append(adIcon,adCopy,adReward,adButton);host.append(adCard);
- for(const task of (tasks||[])){
+ const adTask=createAdsgramTask(async()=>{const result=await api('claim_ad_reward',{placement:'task'});applyServerProfile(result.profile);render();toast('+10 Robux qo‘shildi');save();});
+  adCard.append(adIcon,adCopy,adReward,adTask);
+  for(const task of (tasks||[])){
   const type=String(task.task_type||'custom');
   const card=document.createElement('article');card.className='earn-task';
   const icon=document.createElement('div');icon.className='earn-icon '+(type==='chat'?'chat-icon':'channel-icon');icon.textContent=type==='chat'?'☏':type==='ad'?'▶':'✈';
@@ -393,10 +402,13 @@ function renderTasks(tasks,claims){
    verify.addEventListener('click',async()=>{verify.disabled=true;try{const result=await api('claim_task',{task_id:task.id});const amount=Number(result.reward)||0;state.balance=Math.round((state.balance+amount)*100)/100;save();verify.textContent='Mukofot olingan';go.disabled=true;toast('+'+amount+' Robux qo‘shildi');}catch(e){verify.disabled=false;toast(e.message);}});
    card.append(go,verify);
   }else{
-   const action=document.createElement('button');action.className='earn-button'+(type==='ad'?' ad-earn-button':'');
-   action.textContent=type==='ad'?'Reklama ko‘rish · +'+(Number(task.reward)||0)+' Robux':'Bajarildi · Tekshirish';
-   action.addEventListener('click',async()=>{action.disabled=true;try{if(type==='ad')await showRewardAd('67634');const result=await api('claim_task',{task_id:task.id});const amount=Number(result.reward)||0;state.balance=Math.round((state.balance+amount)*100)/100;save();action.textContent='Mukofot olingan';toast('+'+amount+' Robux qo‘shildi');}catch(e){action.disabled=false;toast(e.message);}});
-   card.append(action);
+   if(type==='ad'){
+    card.append(createAdsgramTask(async()=>{const result=await api('claim_task',{task_id:task.id});const amount=Number(result.reward)||0;state.balance=Math.round((state.balance+amount)*100)/100;save();render();toast('+'+amount+' Robux qo‘shildi');},'+'+(Number(task.reward)||0)+' Robux'));
+   }else{
+    const action=document.createElement('button');action.className='earn-button';action.textContent='Bajarildi · Tekshirish';
+    action.addEventListener('click',async()=>{action.disabled=true;try{const result=await api('claim_task',{task_id:task.id});const amount=Number(result.reward)||0;state.balance=Math.round((state.balance+amount)*100)/100;save();action.textContent='Mukofot olingan';toast('+'+amount+' Robux qo‘shildi');}catch(e){action.disabled=false;toast(e.message);}});
+    card.append(action);
+   }
   }
   host.append(card);
  }
