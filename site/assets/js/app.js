@@ -385,6 +385,7 @@ function renderTasks(tasks,claims){
   adCard.append(adIcon,adCopy,adReward,adTask);
   for(const task of (tasks||[])){
   const type=String(task.task_type||'custom');
+  if(type==='ad')continue; // AdsGram task-67634 is rendered once above.
   const card=document.createElement('article');card.className='earn-task';
   const icon=document.createElement('div');icon.className='earn-icon '+(type==='chat'?'chat-icon':'channel-icon');icon.textContent=type==='chat'?'☏':type==='ad'?'▶':'✈';
   const copy=document.createElement('div');copy.className='earn-copy';
@@ -402,13 +403,9 @@ function renderTasks(tasks,claims){
    verify.addEventListener('click',async()=>{verify.disabled=true;try{const result=await api('claim_task',{task_id:task.id});const amount=Number(result.reward)||0;state.balance=Math.round((state.balance+amount)*100)/100;save();verify.textContent='Mukofot olingan';go.disabled=true;toast('+'+amount+' Robux qo‘shildi');}catch(e){verify.disabled=false;toast(e.message);}});
    card.append(go,verify);
   }else{
-   if(type==='ad'){
-    card.append(createAdsgramTask(async()=>{const result=await api('claim_task',{task_id:task.id});const amount=Number(result.reward)||0;state.balance=Math.round((state.balance+amount)*100)/100;save();render();toast('+'+amount+' Robux qo‘shildi');},'+'+(Number(task.reward)||0)+' Robux'));
-   }else{
-    const action=document.createElement('button');action.className='earn-button';action.textContent='Bajarildi · Tekshirish';
-    action.addEventListener('click',async()=>{action.disabled=true;try{const result=await api('claim_task',{task_id:task.id});if(result.pending){action.textContent='Admin tekshiruvida';action.disabled=true;toast('Topshiriq so‘rovi admin tasdig‘iga yuborildi.');return;}const amount=Number(result.reward)||0;state.balance=Math.round((state.balance+amount)*100)/100;save();action.textContent='Mukofot olingan';toast('+'+amount+' Robux qo‘shildi');}catch(e){action.disabled=false;toast(e.message);}});
-    card.append(action);
-   }
+   const action=document.createElement('button');action.className='earn-button';action.textContent='Bajarildi · Tekshirish';
+   action.addEventListener('click',async()=>{action.disabled=true;try{const result=await api('claim_task',{task_id:task.id});if(result.pending){action.textContent='Admin tekshiruvida';toast('Topshiriq so‘rovi admin tasdig‘iga yuborildi.');return;}const amount=Number(result.reward)||0;state.balance=Math.round((state.balance+amount)*100)/100;save();action.textContent='Mukofot olingan';toast('+'+amount+' Robux qo‘shildi');}catch(e){action.disabled=false;toast(e.message);}});
+   card.append(action);
   }
   host.append(card);
  }
