@@ -3,7 +3,7 @@ const KEY='fr_demo_v3',PREVIOUS=['fr_demo_v2','fr_demo_v1'],MAX_ENERGY=1000;
 const $=id=>document.getElementById(id);
 const clampEnergy=value=>Math.max(0,Math.min(MAX_ENERGY,Math.floor(Number(value)||0)));
 const defaults={balance:0,taps:0,energy:MAX_ENERGY,last:'',name:'player'};
-const REWARDS={ad:15,channel:10,chat:10,referral:100,daily:25};
+const REWARDS={ad:10,channel:10,chat:10,referral:100,daily:25};
 let saved={};
 try{saved=JSON.parse(localStorage.getItem(KEY)||'null')||{};if(!Object.keys(saved).length){for(const oldKey of PREVIOUS){const old=JSON.parse(localStorage.getItem(oldKey)||'null');if(old){saved=old;break;}}}}catch{saved={};}
 let state={...defaults,...saved};
@@ -22,7 +22,7 @@ let rewardController=null;
 const INTERSTITIAL_BLOCK_ID='int-67278';
 let interstitialTimer=null,interstitialBusy=false,interstitialController=null;
 async function api(action,extra={}){if(!tg?.initData)throw new Error('Telegram ichidan oching.');const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,initData:tg.initData,...extra})});const d=await r.json();if(!r.ok||d.error){const err=new Error(d.error||'Server bilan aloqa yo‘q.');err.payload=d;throw err;}return d;}
-function getRewardController(){if(!window.Adsgram)throw new Error('Adsgram yuklanmadi. Ilovani qayta oching.');if(!rewardController)rewardController=window.Adsgram.init({blockId:'67279'});return rewardController;}
+function getRewardController(){if(!window.Adsgram)throw new Error('Adsgram yuklanmadi. Ilovani qayta oching.');if(!rewardController)rewardController=window.Adsgram.init({blockId:'67634'});return rewardController;}
 async function showRewardAd(){if(!isMiniAppActive())throw new Error('Reklama faqat Mini App ochiq bo‘lganda ishlaydi.');if(rewardAdBusy)throw new Error('Reklama hozir ko‘rsatilmoqda.');rewardAdBusy=true;try{if(!isMiniAppActive())throw new Error('Mini App faol emas.');const result=await getRewardController().show();if(!isMiniAppActive())throw new Error('Mini App yopildi. Reklama mukofoti tasdiqlanmadi.');if(result?.error||result?.done===false)throw new Error('Reklama oxirigacha ko‘rilmadi. Mukofot berilmadi.');return true;}finally{rewardAdBusy=false;if(serverReady&&isMiniAppActive())startInterstitialLoop();}}
 let miniAppActive=tg?.isActive!==false;
 let pageHasFocus=document.hasFocus();
@@ -369,10 +369,10 @@ function renderTasks(tasks,claims){
  const adTitle=document.createElement('b');adTitle.textContent='Reklama ko‘rish';
  const adDesc=document.createElement('small');adDesc.textContent='Videoni oxirigacha ko‘ring va mukofot oling.';
  adCopy.append(adTitle,adDesc);
- const adReward=document.createElement('div');adReward.className='earn-reward';adReward.textContent='+15 Robux';
- const adButton=document.createElement('button');adButton.className='earn-button ad-earn-button';adButton.textContent='Reklama ko‘rish · +15 Robux';
+ const adReward=document.createElement('div');adReward.className='earn-reward';adReward.textContent='+10 Robux';
+ const adButton=document.createElement('button');adButton.className='earn-button ad-earn-button';adButton.textContent='Reklama ko‘rish · +10 Robux';
 
- adButton.addEventListener('click',async()=>{adButton.disabled=true;try{await showRewardAd();const result=await api('claim_ad_reward',{placement:'task'});applyServerProfile(result.profile);adButton.textContent='Mukofot olindi';toast('+15 Robux qo‘shildi');save();}catch(e){toast(e.message);adButton.disabled=false;}});
+ adButton.addEventListener('click',async()=>{adButton.disabled=true;try{await showRewardAd();const result=await api('claim_ad_reward',{placement:'task'});applyServerProfile(result.profile);adButton.textContent='Mukofot olindi';toast('+10 Robux qo‘shildi');save();}catch(e){toast(e.message);adButton.disabled=false;}});
  adCard.append(adIcon,adCopy,adReward,adButton);host.append(adCard);
  for(const task of (tasks||[])){
   const type=String(task.task_type||'custom');
