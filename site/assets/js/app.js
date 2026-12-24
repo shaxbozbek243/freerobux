@@ -423,8 +423,10 @@ async function renderLeaderboard(){
    const row=document.createElement('div');row.className='leaderboard-row';
    const place=document.createElement('span');place.className='leaderboard-place';place.textContent=String(index+1);
    const name=document.createElement('b');name.className='leaderboard-name';name.textContent=player.first_name||player.username||'O‘yinchi';
+   const details=document.createElement('span');details.className='leaderboard-referrals';details.textContent='👥 Taklif: '+Number(player.referral_count||0);
    const amount=document.createElement('strong');amount.className='leaderboard-balance';amount.textContent=Number(player.demo_balance||0).toLocaleString('uz-UZ',{maximumFractionDigits:2})+' Robux';
-   row.append(place,name,amount);host.append(row);
+   const info=document.createElement('div');info.className='leaderboard-player-info';info.append(name,details);
+   row.append(place,info,amount);host.append(row);
   });
   leaderboardLoaded=true;
  }catch(e){host.replaceChildren();const error=document.createElement('p');error.className='leaderboard-empty';error.textContent='Reytingni yuklab bo‘lmadi. Qayta urinib ko‘ring.';host.append(error);}
