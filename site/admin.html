@@ -21,4 +21,6 @@ $('setWebhook').onclick=async()=>{try{await call('admin_set_webhook');status('Bo
 $('addChannel').onclick=async()=>{try{await call('channel_add',{title:$('channelTitle').value,chat_id:$('channelId').value,invite_url:$('channelUrl').value});status('Kanal qo‘shildi.');load();}catch(e){status(e.message);}};
 $('addTask').onclick=async()=>{try{await call('task_add',{title:$('taskTitle').value,task_type:$('taskType').value,target_chat_id:$('taskChat').value,target_member_count:Number($('taskMemberCount').value)||null,target_url:$('taskUrl').value,reward:Number($('taskReward').value)});status('Topshiriq qo‘shildi.');load();}catch(e){status(e.message);}};
 load();
+// Admin ro‘yxatlari avtomatik yangilanadi; yashirin tabda keraksiz so‘rov yuborilmaydi.
+setInterval(()=>{if(!document.hidden)load();},10000);
 </script></body></html>
